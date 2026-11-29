@@ -28,12 +28,22 @@ func _run() -> void:
 	_check(retry.visible and not dispatch.visible, "Initial timeout offers retry only")
 	retry.pressed.emit()
 	_check(not game.attempt_active and strike.text == "开始锻造", "Initial retry lets the player start again")
+	for elapsed in [0.5, 5.0]:
+		strike.pressed.emit()
+		game.elapsed_seconds = elapsed
+		strike.pressed.emit()
+		game._show_dispatch_brief()
+		_check(game.dispatch_result_label.text.ends_with("带这把剑过沉桥更冒险。"), "Early and late strikes explain the sword at the bridge")
+		_check(game.get_expedition_state_snapshot() == fresh, "Dispatch briefing does not set any route facts")
+		game._return_to_forge()
+		retry.pressed.emit()
 	strike.pressed.emit()
 	game.elapsed_seconds = 2.8
 	strike.pressed.emit()
 	_check(game.current_result_name == "命中" and dispatch.visible, "Initial active strike opens dispatch")
 	_check(dispatch.get_index() < retry.get_index(), "The dispatch action comes before optional retry")
 	game._show_dispatch_brief()
+	_check(game.dispatch_result_label.text.ends_with("这把剑通过沉桥更可靠。"), "A hit replaces the previous sword preview with the current result")
 	game._confirm_dispatch()
 	game._show_node_choice()
 	game._select_node_route(1)

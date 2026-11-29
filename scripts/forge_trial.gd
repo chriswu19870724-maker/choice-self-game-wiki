@@ -513,7 +513,7 @@ func _build_dispatch_pages(center: CenterContainer) -> void:
 	summary_content.add_child(_make_label("派遣对象：阿禾  |  历练地：折锋谷", 17, COLOR_TEXT))
 	dispatch_result_label = _make_label("当前这把剑的锻造结果：", 17, COLOR_ACCENT)
 	summary_content.add_child(dispatch_result_label)
-	var result_note := _make_label("此结果是锻造反馈，不是剑属性；不会改变上述风险。", 13, COLOR_MUTED)
+	var result_note := _make_label("剑况用于试剑简报。历练风险由已确认的路线决定。", 13, COLOR_MUTED)
 	result_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_content.add_child(result_note)
 
@@ -1261,6 +1261,10 @@ func _show_dispatch_brief() -> void:
 	if current_result_name.is_empty() or not is_instance_valid(dispatch_page):
 		return
 	dispatch_result_label.text = "当前这把剑的锻造结果：" + current_result_name
+	if current_result_name == "命中":
+		dispatch_result_label.text += "\n这把剑通过沉桥更可靠。"
+	else:
+		dispatch_result_label.text += "\n带这把剑过沉桥更冒险。"
 	forge_page.visible = false
 	departure_page.visible = false
 	dispatch_page.visible = true
