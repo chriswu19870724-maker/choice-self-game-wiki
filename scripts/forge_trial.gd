@@ -494,7 +494,7 @@ func _build_dispatch_pages(center: CenterContainer) -> void:
 
 	dispatch_page.add_child(_make_label("T2-02  /  派遣准备", 14, COLOR_ACCENT))
 	dispatch_page.add_child(_make_label("出发简报", 36, COLOR_TEXT))
-	var intro := _make_label("这把剑将由阿禾带往折锋谷。", 16, COLOR_MUTED)
+	var intro := _make_label("阿禾：师父，剑交给我。路再险，我也先看清再走。", 16, COLOR_MUTED)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dispatch_page.add_child(intro)
 
@@ -588,7 +588,8 @@ func _build_dispatch_pages(center: CenterContainer) -> void:
 	node_page.add_theme_constant_override("separation", 14)
 	node_page.visible = false
 	center.add_child(node_page)
-	node_page.add_child(_make_label("01", 36, COLOR_TEXT))
+	node_page.add_child(_make_label("01 · 松风口", 32, COLOR_TEXT))
+	node_page.add_child(_make_label("山风卷过松林，阿禾在风口停了下来。", 16, COLOR_MUTED))
 	node_page.add_child(_make_label("路线选择", 20, COLOR_ACCENT))
 	node_page.add_child(_make_cumulative_risk_notice())
 
@@ -597,13 +598,13 @@ func _build_dispatch_pages(center: CenterContainer) -> void:
 	node_page.add_child(route_row)
 	route_row.add_child(_make_node_route_card(
 		"高风险路线：",
-		"剑可折断；阿禾可轻伤返庄。",
+		"迎风抄近路，在强风中带剑穿行。",
 		NodeRoute.HIGH_RISK,
 		COLOR_LATE
 	))
 	route_row.add_child(_make_node_route_card(
 		"较安全路线：",
-		"可避开这次失败及其损失；不保证成功。",
+		"跟着山壁绕行，避开正面的风。",
 		NodeRoute.SAFER,
 		COLOR_HIT
 	))
@@ -667,9 +668,9 @@ func _build_second_node_pages(center: CenterContainer) -> void:
 	second_node_page.add_theme_constant_override("separation", 14)
 	second_node_page.visible = false
 	center.add_child(second_node_page)
-	second_node_page.add_child(_make_label("02", 36, COLOR_TEXT))
+	second_node_page.add_child(_make_label("02 · 沉桥", 32, COLOR_TEXT))
 	second_node_page.add_child(_make_label("路线选择", 20, COLOR_ACCENT))
-	second_node_page.add_child(_make_label("折锋谷历练：01之后是02。", 16, COLOR_MUTED))
+	second_node_page.add_child(_make_label("涨水漫过旧桥，桥板只露出几块。阿禾回头等你拿主意。", 16, COLOR_MUTED))
 	second_node_page.add_child(_make_cumulative_risk_notice())
 
 	var second_route_row := _make_responsive_row()
@@ -677,14 +678,14 @@ func _build_second_node_pages(center: CenterContainer) -> void:
 	second_node_page.add_child(second_route_row)
 	second_route_row.add_child(_make_node_route_card(
 		"高风险路线：",
-		"高风险路线：剑可折断；阿禾可轻伤返庄。",
+		"直接踏上沉桥，失稳时剑也会受到冲击。",
 		NodeRoute.HIGH_RISK,
 		COLOR_LATE,
 		true
 	))
 	second_route_row.add_child(_make_node_route_card(
 		"较安全路线：",
-		"较安全路线可避开这次失败及其损失；不保证成功。",
+		"沿岸找浅处过水，避开旧桥。",
 		NodeRoute.SAFER,
 		COLOR_HIT,
 		true
@@ -753,16 +754,14 @@ func _build_second_node_pages(center: CenterContainer) -> void:
 
 
 func _build_third_node_pages(center: CenterContainer) -> void:
-	# T2-05 is 焦石坡; the runtime heading remains "03".
 	third_node_page = VBoxContainer.new()
 	third_node_page.custom_minimum_size = Vector2(820, 0)
 	third_node_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	third_node_page.add_theme_constant_override("separation", 14)
 	third_node_page.visible = false
 	center.add_child(third_node_page)
-	third_node_page.add_child(_make_label("焦石坡", 14, COLOR_ACCENT))
-	third_node_page.add_child(_make_label("03", 36, COLOR_TEXT))
-	third_node_page.add_child(_make_label("折锋谷历练：从已确认的 02 进入第三节点。弟子：阿禾。", 16, COLOR_MUTED))
+	third_node_page.add_child(_make_label("03 · 焦石坡", 32, COLOR_TEXT))
+	third_node_page.add_child(_make_label("碎石从坡上滚下来，阿禾收住了脚步。", 16, COLOR_MUTED))
 	third_node_page.add_child(_make_label("路线选择", 20, COLOR_ACCENT))
 	third_node_page.add_child(_make_cumulative_risk_notice())
 
@@ -771,13 +770,13 @@ func _build_third_node_pages(center: CenterContainer) -> void:
 	third_node_page.add_child(third_route_row)
 	third_route_row.add_child(_make_third_node_route_card(
 		"高风险路线",
-		"这条路线后续可能导致剑折断、阿禾轻伤返庄。",
+		"横穿碎石坡。路短，脚下的石头还在往下滑。",
 		NodeRoute.HIGH_RISK,
 		COLOR_LATE
 	))
 	third_route_row.add_child(_make_third_node_route_card(
 		"较安全路线",
-		"较安全路线保留避开这次失败及其损失的可能；不保证成功。",
+		"贴着坡脚走，绕开松动的碎石。",
 		NodeRoute.SAFER,
 		COLOR_HIT
 	))
@@ -851,9 +850,8 @@ func _build_fourth_node_pages(center: CenterContainer) -> void:
 	fourth_node_page.add_theme_constant_override("separation", 12)
 	fourth_node_page.visible = false
 	center.add_child(fourth_node_page)
-	fourth_node_page.add_child(_make_label("折锋关", 14, COLOR_ACCENT))
-	fourth_node_page.add_child(_make_label("04  /  第四个历练节点", 32, COLOR_TEXT))
-	fourth_node_page.add_child(_make_label("折锋谷历练的最后一个节点；出发简报不计入四个节点。", 15, COLOR_MUTED))
+	fourth_node_page.add_child(_make_label("04 · 折锋关", 32, COLOR_TEXT))
+	fourth_node_page.add_child(_make_label("折锋关就在眼前。关口风急，一侧有避风的小路。", 15, COLOR_MUTED))
 	fourth_node_page.add_child(_make_cumulative_risk_notice())
 	fourth_prior_routes_label = _make_label("前三节点已确认路线：", 14, COLOR_MUTED)
 	fourth_prior_routes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -866,13 +864,13 @@ func _build_fourth_node_pages(center: CenterContainer) -> void:
 	fourth_node_page.add_child(route_row)
 	route_row.add_child(_make_fourth_node_route_card(
 		"高风险路线",
-		"按已披露边界，本次历练可能导致剑折断、阿禾轻伤返庄；本页不执行结算。",
+		"从急风中直穿关口，带剑时更难稳住身形。",
 		NodeRoute.HIGH_RISK,
 		COLOR_LATE
 	))
 	route_row.add_child(_make_fourth_node_route_card(
 		"较安全路线",
-		"只有四节点全程确认较安全，才能避开这次失败及其损失；不保证其他方面成功。",
+		"沿避风小路出关，走稳最后一段。",
 		NodeRoute.SAFER,
 		COLOR_HIT
 	))
@@ -933,13 +931,15 @@ func _build_fourth_node_pages(center: CenterContainer) -> void:
 	var settlement_content := VBoxContainer.new()
 	settlement_content.add_theme_constant_override("separation", 8)
 	settlement_margin.add_child(settlement_content)
-	settlement_content.add_child(_make_label("失败路线结算", 20, COLOR_LATE))
+	settlement_content.add_child(_make_label("阿禾来信 · 失败路线", 20, COLOR_LATE))
+	settlement_content.add_child(_make_label("师父，我已返庄。这是折锋谷的结果。", 16, COLOR_TEXT))
 	t2_08_settlement_reason_label = _make_label("", 16, COLOR_TEXT)
 	t2_08_settlement_reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	settlement_content.add_child(t2_08_settlement_reason_label)
 	t2_08_settlement_losses_label = _make_label("", 17, COLOR_TEXT)
 	t2_08_settlement_losses_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	settlement_content.add_child(t2_08_settlement_losses_label)
+	settlement_content.add_child(_make_label("弟子阿禾", 14, COLOR_MUTED))
 	var reforge_button := Button.new()
 	reforge_button.name = "ReforgeButton"
 	reforge_button.text = "回山庄重铸"
@@ -1415,7 +1415,7 @@ func _apply_t2_08_resolution(snapshot: Dictionary) -> bool:
 			fourth_result_note_label.text = "已停止结算：失败路线没有可追溯的已确认高风险节点。"
 			push_error("[T2-08][BLOCKED] 失败路线没有可追溯的已确认高风险节点。")
 			return false
-		fourth_result_state_label.text = "权威本次历练状态：失败路线"
+		fourth_result_state_label.text = "历练结果：失败路线"
 		t2_08_settlement_reason_label.text = "失败原因：" + "、".join(confirmed_high_risk_nodes) + "确认了高风险路线；按已披露累计规则，本次历练成为失败路线。"
 		t2_08_settlement_losses_label.text = "结算损失：\n剑折断\n阿禾轻伤返庄"
 		fourth_result_note_label.text = "本次失败路线已在折锋关结算。"
@@ -1423,7 +1423,7 @@ func _apply_t2_08_resolution(snapshot: Dictionary) -> bool:
 		print("[T2-08] settlement=failed_route high_risk_nodes=%s losses=[sword_broken, ahe_minor_injury_returned]" % [",".join(confirmed_high_risk_nodes)])
 		return true
 
-	fourth_result_state_label.text = "权威本次历练状态：全程较安全"
+	fourth_result_state_label.text = "历练结果：全程较安全"
 	fourth_result_note_label.text = "四个节点均已确认较安全，避开了本次指定失败及其损失。"
 	print("[T2-08] settlement=not_applied status=all_safer confirmed_routes=%s" % [str(routes)])
 	return true
