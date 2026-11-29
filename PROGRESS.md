@@ -2,7 +2,7 @@
 
 ## 三个支柱切片（2026-11-29）
 
-三片范围及独立门禁已写入[切片说明](docs/three-pillars-slices.md)。沉桥剑况提示为当前实施项，任务叙事及数值升阶依各自门禁推进。
+三片分别通过工程门禁。沉桥剑况和四站叙事已更新至[原有内部试玩](https://choice-self-game-demo.serenechord8.chatgpt.site)；数值升阶以[独立灰盒](docs/task-cards/progression-graybox.md)交付。[切片说明与发布记录](docs/three-pillars-slices.md)中保留各片证据与无引导体验复测项。
 
 ## 新版竖屏放置 Demo（2026-11-28）
 
