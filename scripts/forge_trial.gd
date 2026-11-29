@@ -17,7 +17,7 @@ const COLOR_LATE := Color("#e28a79")
 const CUMULATIVE_RISK_NOTICE := "累计规则（四个历练节点；派遣不计入节点）：任一节点经确认的高风险选择即把本次历练标记为“失败路线”；只有松风口、沉桥、焦石坡、折锋关四节点全程确认较安全，才能避开这次失败及其损失。预期失败边界为剑折断、阿禾轻伤返庄；结算前尚未发生。"
 
 var elapsed_seconds := 0.0
-var attempt_active := true
+var attempt_active := false
 
 var timing_track: TimingTrack
 var clock_label: Label
@@ -29,6 +29,8 @@ var retry_button: Button
 var dispatch_button: Button
 var forge_page: VBoxContainer
 var forge_title: Label
+var forge_intro: Label
+var forge_instruction: Label
 var page_center: CenterContainer
 var responsive_rows: Array[BoxContainer] = []
 var dispatch_page: VBoxContainer
@@ -248,8 +250,8 @@ func _build_interface() -> void:
 	forge_title = _make_label("单次落锤", 36, COLOR_TEXT)
 	page.add_child(forge_title)
 
-	var intro := _make_label("观察移动标记，在高亮窗口内主动落锤一次。结果只依据可见时机。", 16, COLOR_MUTED)
-	page.add_child(intro)
+	forge_intro = _make_label("为阿禾铸一把剑，再派他前往折锋谷试剑。", 18, COLOR_TEXT)
+	page.add_child(forge_intro)
 
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -270,9 +272,8 @@ func _build_interface() -> void:
 	var section_title := _make_label("时机轨道", 19, COLOR_TEXT)
 	content.add_child(section_title)
 
-	var instruction := _make_label("标记从左向右移动；落在高亮区之前为偏早，经过高亮区为命中，越过后为偏晚。", 14, COLOR_MUTED)
-	instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(instruction)
+	forge_instruction = _make_label("开始后标记移动。标记进入高亮区时，点“落锤”。", 16, COLOR_TEXT)
+	content.add_child(forge_instruction)
 
 	timing_track = TimingTrack.new()
 	timing_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -344,6 +345,7 @@ func _build_interface() -> void:
 	dispatch_button.pressed.connect(_show_dispatch_brief)
 	dispatch_button.visible = false
 	content.add_child(dispatch_button)
+	content.move_child(dispatch_button, retry_button.get_index())
 
 	_build_dispatch_pages(page_center)
 	page_center.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -403,6 +405,11 @@ func _update_timing_display() -> void:
 
 func _on_strike_pressed() -> void:
 	if not attempt_active:
+		if forge_phase == ForgePhase.INITIAL and current_result_name.is_empty():
+			attempt_active = true
+			strike_button.text = "落锤（本轮一次）"
+			state_label.text = "观察中：等待你主动落锤。"
+			_update_timing_display()
 		return
 	var result_name := "偏晚"
 	var result_description := "落锤发生在高亮窗口之后，本次记为偏晚。"
@@ -428,6 +435,8 @@ func _resolve_result(result_name: String, result_description: String, result_col
 	state_label.text = "结果：" + result_name
 	state_label.add_theme_color_override("font_color", result_color)
 	result_detail_label.text = result_description + " 可点击“再试一次”重新开始。"
+	if dispatch_button.visible:
+		result_detail_label.text = result_description + " 锻造结果会显示在派遣简报中。"
 	result_detail_label.add_theme_color_override("font_color", COLOR_TEXT)
 	result_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#202a34"), result_color, 2, 10))
 	print("[T2-01] result=%s elapsed=%.3f s" % [result_name, elapsed_seconds])
@@ -444,23 +453,17 @@ func _reset_attempt() -> void:
 	if forge_phase == ForgePhase.COMPLETE:
 		return
 	elapsed_seconds = 0.0
-	attempt_active = true
+	attempt_active = forge_phase == ForgePhase.REFORGE
 	current_result_name = ""
-	if is_instance_valid(strike_button):
-		strike_button.disabled = false
-		strike_button.text = "落锤（本轮一次）"
-	if is_instance_valid(dispatch_button):
-		dispatch_button.visible = false
-	if is_instance_valid(retry_button):
-		retry_button.visible = false
-	if is_instance_valid(state_label):
-		state_label.text = "观察中：等待你主动落锤。"
-		state_label.add_theme_color_override("font_color", COLOR_ACCENT)
-	if is_instance_valid(result_detail_label):
-		result_detail_label.text = "每轮只可落锤一次。计时结束仍未操作会显示“偏晚”；结果后可手动重试。"
-		result_detail_label.add_theme_color_override("font_color", COLOR_MUTED)
-	if is_instance_valid(result_panel):
-		result_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#202a34"), COLOR_PANEL_BORDER, 1, 10))
+	strike_button.disabled = false
+	strike_button.text = "落锤（本轮一次）" if attempt_active else "开始锻造"
+	dispatch_button.hide()
+	retry_button.hide()
+	state_label.text = "观察中：等待你主动落锤。" if attempt_active else "计时尚未开始。"
+	state_label.add_theme_color_override("font_color", COLOR_ACCENT)
+	result_detail_label.text = "每轮只可落锤一次。计时结束仍未操作会显示“偏晚”；结果后可手动重试。"
+	result_detail_label.add_theme_color_override("font_color", COLOR_MUTED)
+	result_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#202a34"), COLOR_PANEL_BORDER, 1, 10))
 	_update_timing_display()
 
 
@@ -470,6 +473,12 @@ func _start_reforge() -> void:
 	forge_phase = ForgePhase.REFORGE
 	fourth_node_result_page.hide()
 	forge_title.text = "重铸新剑"
+	forge_intro.text = "观察移动标记，在高亮窗口内主动落锤一次。结果只依据可见时机。"
+	forge_intro.add_theme_font_size_override("font_size", 16)
+	forge_intro.add_theme_color_override("font_color", COLOR_MUTED)
+	forge_instruction.text = "标记从左向右移动；落在高亮区之前为偏早，经过高亮区为命中，越过后为偏晚。"
+	forge_instruction.add_theme_font_size_override("font_size", 14)
+	forge_instruction.add_theme_color_override("font_color", COLOR_MUTED)
 	forge_page.show()
 	_reset_attempt()
 	print("[T2-09] reforge=started")
