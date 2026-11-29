@@ -6,7 +6,7 @@
 >
 > **Chris 的首轮走查反馈（2026-11-28）** 当前铸剑进度流程可走通，但材料／品质／数值／出炉反馈、派遣叙事与有效决策、回归产出与再投入仍有缺口。按新版目标，垂直切片暂未达到体验验收。详见[反馈与灰盒验证](docs/idle-forge-stage-0.md#首轮试玩反馈与灰盒验证)。
 >
-> **原版折锋谷盲测（更新至 2026-11-29）** A、B 两位参与者都在首屏目标／主动落锤和结果后的下一步遇阻；首轮迭代类别已选为“首次铸剑可理解性”，首铸改动已完成工程回归，内部部署与无引导体验复测待记录。派遣与结算问题另排；累计风险理解及主动再铸行为仍待核实。详细记录注明反馈由 Chris 转述及证据缺口，见[两人盲测记录](docs/qa/original-demo-blind-playtest.md)与[首轮任务卡](docs/task-cards/playtest-01-first-forge.md)。
+> **原版折锋谷盲测（更新至 2026-11-29）** A、B 两位参与者都在首屏目标／主动落锤和结果后的下一步遇阻；首轮迭代类别已选为“首次铸剑可理解性”，首铸优化已上线并完成工程回归；无引导体验复测待记录。[打开内部试玩](https://choice-self-game-demo.serenechord8.chatgpt.site)。派遣与结算问题另排；累计风险理解及主动再铸行为仍待核实。详细记录注明反馈由 Chris 转述及证据缺口，见[两人盲测记录](docs/qa/original-demo-blind-playtest.md)与[首轮任务卡](docs/task-cards/playtest-01-first-forge.md)。
 >
 > **首个内部浏览器试玩（2026-11-25）：** T2-09 已实现，桌面五路线与移动模拟触控验证已通过。试玩已上线，所有者登录 ChatGPT 后可访问。[打开内部试玩](https://choice-self-game-demo.serenechord8.chatgpt.site)。详见[试玩交付进度](PROGRESS.md#首个内部浏览器试玩交付2026-11-25)与[原版五路线回归](docs/qa/2026-11-28-original-web-demo-regression.md)。
 >
