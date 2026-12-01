@@ -1,5 +1,19 @@
 # GAME_FORGE 测试报告
 
+## [round-1] GF-010 · 窄屏首铸按钮独立验收（2026-11-30）
+
+**PASS，专项和四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8765/gf010-final/www/release/` 的 PCK SHA-256 为 `ecba74a8a209d6e01c307634dc2e1f3043a1f25a26cbcf7539f20addb3c42b18`。仅用同源 `touch/` 只读探针定位画布和读状态，发行包同样收到实际点击，并独立记录日志和截图。[制品校验清单](../build/game-forge/round-1/qa/artifacts.sha256)
+
+| 门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| GF-010 专项 | PASS | 在 320 × 480 从初始位置操作，无滚动。两次真实点击均在 (156, 425)。两个按钮的标签和边框完整、均与高亮窗口同屏，第二次点击在 2.499 秒得到一次「命中」。1280 × 800 的首屏 PNG 与基线逐字节相同。[窄屏基线](../build/game-forge/round-1/qa/target/narrow-baseline.png) · [新版首屏](../build/game-forge/round-1/qa/target/narrow-start.png) · [进行中](../build/game-forge/round-1/qa/target/narrow-active.png) · [命中结果](../build/game-forge/round-1/qa/target/narrow-result.png) · [桌面候选](../build/game-forge/round-1/qa/target/desktop-candidate.png) · [专项日志](../build/game-forge/round-1/qa/target/results.json) |
+| 10 秒冒烟 | PASS | 首屏可操作 4.335 秒，收到首次真实落锤结果 6.028 秒。观察 10.011 秒，控制台 error、页面异常、失败请求均为 0。[首屏](../build/game-forge/round-1/qa/supplement/smoke-ready.png) · [10 秒截图](../build/game-forge/round-1/qa/supplement/smoke-after-ten-seconds.png) · [日志](../build/game-forge/round-1/qa/supplement/results.json) |
+| 全链路 | PASS | F01–F04、S00 均跑完，5/5 路线、30/30 检查、20/20 次确认前风险披露。32 组静态截图与同源探针逐像素相同。四条失败路线各自正确结算且可重铸，安全路线保留避损提示。[结算](../build/game-forge/round-1/qa/full/F01-settlement.png) · [安全结算](../build/game-forge/round-1/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-1/qa/full/results.json) |
+| 60 秒持续交互 | PASS | 持续 61.605 秒、200 次真实点击、9 次重开，完成 5 条 F01 与 4 条 S00，共 14 个预期落锤结果。最大输入间隔 1.853 秒，重复输入未额外产出，结算保持一致。[首轮结束](../build/game-forge/round-1/qa/supplement/pressure-first-run-ended.png) · [压力结束重开](../build/game-forge/round-1/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序及控制台](../build/game-forge/round-1/qa/supplement/results.json) |
+| 边界 | PASS | 320 × 480 的启动与后续滚动可达。6 秒超时判偏晚、可重试、没有派遣入口；连按落锤 6 次只产生一个结果。确认按钮连按、选暂定路线后回退、重铸均保持已确认路线；刷新清空四站选择。[超时](../build/game-forge/round-1/qa/supplement/boundary-timeout-narrow.png) · [路线保留](../build/game-forge/round-1/qa/supplement/boundary-route-preservation-narrow.png) · [刷新](../build/game-forge/round-1/qa/supplement/boundary-refresh-clears-narrow.png) · [输入时序及控制台](../build/game-forge/round-1/qa/supplement/results.json) |
+
+专项与四类测试均用本地候选独立重跑，未发现失败用例。重跑脚本及证据位于工作副本的 `build/game-forge/round-1/qa/`。
+
 ## [round-0] GF-001 · 折锋谷四类基线实测（2026-11-30）
 
 **PASS，四类门禁全部通过。** 本次用于验收现有候选包，开发迭代与连续通过轮次仍为 0。

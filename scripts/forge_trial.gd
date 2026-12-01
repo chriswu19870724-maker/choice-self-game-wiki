@@ -4,6 +4,8 @@ extends Control
 const ATTEMPT_DURATION_SECONDS := 6.0
 const HIT_WINDOW_START_RATIO := 0.40
 const HIT_WINDOW_END_RATIO := 0.60
+const COMPACT_FORGE_MAX_WIDTH := 360.0
+const COMPACT_FORGE_MAX_HEIGHT := 500.0
 
 const COLOR_BACKGROUND := Color("#10151d")
 const COLOR_PANEL := Color("#19212b")
@@ -31,6 +33,9 @@ var forge_page: VBoxContainer
 var forge_title: Label
 var forge_intro: Label
 var forge_instruction: Label
+var forge_card_margin: MarginContainer
+var forge_content: VBoxContainer
+var forge_legend: HBoxContainer
 var page_center: CenterContainer
 var responsive_rows: Array[BoxContainer] = []
 var dispatch_page: VBoxContainer
@@ -241,7 +246,6 @@ func _build_interface() -> void:
 	forge_page = page
 	page.custom_minimum_size = Vector2(820, 0)
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.add_theme_constant_override("separation", 14)
 	page_center.add_child(page)
 
 	var eyebrow := _make_label("铸剑山庄", 14, COLOR_ACCENT)
@@ -259,14 +263,11 @@ func _build_interface() -> void:
 	page.add_child(card)
 
 	var content_margin := MarginContainer.new()
-	content_margin.add_theme_constant_override("margin_left", 26)
-	content_margin.add_theme_constant_override("margin_right", 26)
-	content_margin.add_theme_constant_override("margin_top", 22)
-	content_margin.add_theme_constant_override("margin_bottom", 22)
+	forge_card_margin = content_margin
 	card.add_child(content_margin)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
+	forge_content = content
 	content_margin.add_child(content)
 
 	var section_title := _make_label("时机轨道", 19, COLOR_TEXT)
@@ -283,7 +284,7 @@ func _build_interface() -> void:
 	content.add_child(clock_label)
 
 	var legend := HBoxContainer.new()
-	legend.add_theme_constant_override("separation", 20)
+	forge_legend = legend
 	content.add_child(legend)
 	legend.add_child(_make_label("偏早：窗口前", 13, COLOR_EARLY))
 	legend.add_child(_make_label("命中：高亮区", 13, COLOR_HIT))
@@ -367,11 +368,34 @@ func _make_responsive_row() -> BoxContainer:
 
 
 func _adapt_layout() -> void:
-	var available_width := get_viewport_rect().size.x
+	var available_size := get_viewport_rect().size
+	var available_width := available_size.x
 	for screen in page_center.get_children():
 		screen.custom_minimum_size.x = clampf(available_width - 44, 0, 820)
 	for row in responsive_rows:
 		row.vertical = available_width < 600
+	_adapt_forge_layout(available_size)
+
+
+func _adapt_forge_layout(available_size: Vector2) -> void:
+	var compact := (
+		forge_phase == ForgePhase.INITIAL
+		and available_size.x <= COMPACT_FORGE_MAX_WIDTH
+		and available_size.y <= COMPACT_FORGE_MAX_HEIGHT
+	)
+	forge_page.add_theme_constant_override("separation", 8 if compact else 14)
+	forge_content.add_theme_constant_override("separation", 8 if compact else 12)
+	forge_legend.add_theme_constant_override("separation", 6 if compact else 20)
+	# Keep the action beside the track when the first screen is short.
+	var strike_before_legend := strike_button.get_index() < forge_legend.get_index()
+	if strike_before_legend != compact:
+		forge_content.move_child(strike_button, forge_legend.get_index())
+	var horizontal_margin := 6 if compact else 26
+	var vertical_margin := 14 if compact else 22
+	forge_card_margin.add_theme_constant_override("margin_left", horizontal_margin)
+	forge_card_margin.add_theme_constant_override("margin_right", horizontal_margin)
+	forge_card_margin.add_theme_constant_override("margin_top", vertical_margin)
+	forge_card_margin.add_theme_constant_override("margin_bottom", vertical_margin)
 
 
 func _make_label(text_value: String, font_size: int, font_color: Color) -> Label:
@@ -471,6 +495,7 @@ func _start_reforge() -> void:
 	if forge_phase != ForgePhase.INITIAL or not t2_08_settlement_panel.is_visible_in_tree():
 		return
 	forge_phase = ForgePhase.REFORGE
+	_adapt_forge_layout(get_viewport_rect().size)
 	fourth_node_result_page.hide()
 	forge_title.text = "重铸新剑"
 	forge_intro.text = "观察移动标记，在高亮窗口内主动落锤一次。结果只依据可见时机。"
