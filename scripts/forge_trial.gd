@@ -6,6 +6,7 @@ const HIT_WINDOW_START_RATIO := 0.40
 const HIT_WINDOW_END_RATIO := 0.60
 const COMPACT_FORGE_MAX_WIDTH := 360.0
 const COMPACT_FORGE_MAX_HEIGHT := 500.0
+const STRIKE_SOUND_PATH := "res://assets/audio/forge-strike.ogg.bin"
 
 const COLOR_BACKGROUND := Color("#10151d")
 const COLOR_PANEL := Color("#19212b")
@@ -20,6 +21,9 @@ const CUMULATIVE_RISK_NOTICE := "累计规则（四个历练节点；派遣不�
 
 var elapsed_seconds := 0.0
 var attempt_active := false
+
+@onready var strike_sound: AudioStreamPlayer = $StrikeSound
+var web_strike_audio: JavaScriptObject
 
 var timing_track: TimingTrack
 var clock_label: Label
@@ -225,8 +229,13 @@ class TimingTrack extends Control:
 func _ready() -> void:
 	# A newly loaded scene always starts a fresh in-memory round; no browser state is read.
 	expedition_run_state = ExpeditionRunState.new()
+	_prepare_strike_sound()
 	_build_interface()
 	_reset_attempt()
+
+
+func _exit_tree() -> void:
+	strike_sound.stop()
 
 
 # T2-07 runtime contract v1: read a copy with get_expedition_state_snapshot();
@@ -487,6 +496,7 @@ func _resolve_result(result_name: String, result_description: String, result_col
 	current_result_name = result_name
 	if struck:
 		timing_track.show_strike_spark()
+		_play_strike_sound()
 	strike_button.disabled = true
 	strike_button.text = "本轮已落锤" if struck else "本轮已结束"
 	retry_button.visible = true
@@ -506,6 +516,23 @@ func _resolve_result(result_name: String, result_description: String, result_col
 		result_detail_label.text = result_description + " 刷新页面可以重新体验。"
 		retry_button.hide()
 		print("[T2-09] reforge=complete result=%s" % result_name)
+
+
+func _prepare_strike_sound() -> void:
+	var audio_bytes := FileAccess.get_file_as_bytes(STRIKE_SOUND_PATH)
+	if OS.has_feature("web"):
+		web_strike_audio = JavaScriptBridge.get_interface("forgeStrikeAudio")
+		if web_strike_audio != null:
+			web_strike_audio.prepare(Marshalls.raw_to_base64(audio_bytes), strike_sound.volume_db)
+	else:
+		strike_sound.stream = AudioStreamOggVorbis.load_from_buffer(audio_bytes)
+
+
+func _play_strike_sound() -> void:
+	if web_strike_audio != null:
+		web_strike_audio.play()
+	elif strike_sound.stream != null:
+		strike_sound.play()
 
 
 func _reset_attempt() -> void:

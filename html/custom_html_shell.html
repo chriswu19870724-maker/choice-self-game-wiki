@@ -93,6 +93,66 @@ Your browser does not support JavaScript.
 </div>
 <script src="$GODOT_URL"></script>
 <script>
+// Keep this one-shot sound independent of the engine's suspended playback queue.
+window.forgeStrikeAudio = (() => {
+let context;
+let buffer;
+let gain;
+let activeSound;
+
+function stopActiveSound() {
+if (activeSound) {
+activeSound.stop();
+activeSound.disconnect();
+activeSound = null;
+}
+}
+
+function prepare(encodedAudio, volumeDb) {
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+if (!AudioContext || !encodedAudio) return;
+try {
+context = new AudioContext();
+gain = context.createGain();
+gain.gain.value = Math.pow(10, volumeDb / 20);
+gain.connect(context.destination);
+context.addEventListener('statechange', () => {
+if (context.state !== 'running') stopActiveSound();
+});
+const bytes = Uint8Array.from(atob(encodedAudio), character => character.charCodeAt(0));
+context.decodeAudioData(bytes.buffer).then(decoded => { buffer = decoded; }, () => {});
+} catch (_) {
+return;
+}
+
+function resumeOnInput(event) {
+if (event.isTrusted && context.state === 'suspended') {
+context.resume().catch(() => {});
+}
+}
+const canvas = document.getElementById('canvas');
+canvas.addEventListener('pointerdown', resumeOnInput, true);
+canvas.addEventListener('pointerup', resumeOnInput, true);
+canvas.addEventListener('keydown', resumeOnInput, true);
+}
+
+function play() {
+if (!buffer || context.state !== 'running') return;
+stopActiveSound();
+const sound = context.createBufferSource();
+sound.buffer = buffer;
+sound.connect(gain);
+activeSound = sound;
+sound.onended = () => {
+sound.disconnect();
+if (activeSound === sound) activeSound = null;
+};
+sound.start();
+}
+
+return {prepare, play};
+})();
+
 const GODOT_CONFIG = $GODOT_CONFIG;
 // Project-level Web policy: this round must not mount persistent browser storage.
 GODOT_CONFIG.persistentPaths = [];

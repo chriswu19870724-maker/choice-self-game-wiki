@@ -1,5 +1,21 @@
 # GAME_FORGE 测试报告
 
+## [round-3] GF-007 · 落锤音效独立验收（2026-12-01）
+
+**PASS，音效专项和四类门禁通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8765/gf007-dedicated-v1/www/release/`，PCK SHA-256 `41402e4065fc34f25cc3f8575cd8f2c990cba1704b14476d1a29ab63c8cd0597`，HTML SHA-256 `6dd9d33b2a7dbee7d84a2ab8954ea9a62bbae4fc80cd9843e037cdbe5dbe3a9f`。[制品校验清单](../build/game-forge/round-3/qa/artifacts.sha256)
+
+| 门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| Chrome 可出声、各一次 | PASS | Chrome 保持缺省输出连接，录音监听了送到浏览器目的节点的真实 PCM。桌面偏早连按三次、重试后主动偏晚、失败后重铸、窄屏命中、恢复后的新一次落锤，各有一次播放起音。可信 `pointerup` 与首个超过阈值的 PCM 样本落在同一音频时间量化刻度。五段有声 WAV 的有效样本逐字节一致，约 72.94 ms，归一化峰值 0.344888。用 PCM 复核，未测扬声器端延迟。[偏早](../build/game-forge/round-3/qa/target-aligned/desktop-early.wav) · [主动偏晚](../build/game-forge/round-3/qa/target-aligned/desktop-active-late.wav) · [重铸](../build/game-forge/round-3/qa/target-aligned/desktop-reforge.wav) · [窄屏命中](../build/game-forge/round-3/qa/target-aligned/narrow-hit.wav) · [窄屏截图](../build/game-forge/round-3/qa/target-aligned/narrow-hit.png) · [时序](../build/game-forge/round-3/qa/target-aligned/results.json) · [PCM 复核](../build/game-forge/round-3/qa/target-aligned/pcm-independent-check.json) |
+| 静音边界、刷新与恢复 | PASS | 只点开始及 6 秒超时均录得全零。音频上下文挂起期间真实落锤，游戏仍给出结果，未创建音源；恢复后录得全零，下一次主动落锤恢复一声并可继续派遣。窄屏刷新并再点击开始以重新启用音频，录音仍为全零。[开始录音](../build/game-forge/round-3/qa/target-aligned/desktop-start-silent.wav) · [超时录音](../build/game-forge/round-3/qa/target-aligned/desktop-timeout-silent.wav) · [挂起结果](../build/game-forge/round-3/qa/target-aligned/blocked-strike-visible.png) · [恢复录音](../build/game-forge/round-3/qa/target-aligned/desktop-resumed-silent.wav) · [新的落锤声](../build/game-forge/round-3/qa/target-aligned/desktop-fresh-strike-after-resume.wav) · [刷新后录音](../build/game-forge/round-3/qa/target-aligned/narrow-refresh-unlocked-silent.wav) |
+| Chrome 进程静音及音频不可用 | PASS | 用 Chrome `--mute-audio` 验证进程级静音，标签级静音未实测。另单独拒绝音效专用 Web Audio 构造，保留 Godot 自身上下文；两种环境均以三次真实连按得到一次判定、保留火星与文字，可进入简报并确认出发，浏览器零错误。两种环境的火星实帧均在落锤后约 37 ms，轨道内变化像素为 0。[静音火星](../build/game-forge/round-3/qa/visual-degradation/browser-mute-spark-frame.png) · [静音派遣](../build/game-forge/round-3/qa/visual-degradation/browser-mute-blocked-dispatch.png) · [进程静音日志](../build/game-forge/round-3/qa/visual-degradation/browser-mute-results.json) · [不可用火星](../build/game-forge/round-3/qa/visual-degradation/constructor-spark-frame.png) · [不可用派遣](../build/game-forge/round-3/qa/visual-degradation/constructor-blocked-dispatch.png) · [构造拒绝日志](../build/game-forge/round-3/qa/visual-degradation/constructor-results.json) |
+| 10 秒冒烟 | PASS | 首屏可操作 4.097 秒，真实落锤结果 5.550 秒。观察 10.012 秒零控制台 error、页面异常或失败请求。[首屏](../build/game-forge/round-3/qa/supplement/smoke-ready.png) · [运行日志](../build/game-forge/round-3/qa/supplement/results.json) |
+| 全链路 | PASS | F01–F04、S00 均跑完，5/5 路线、30/30 检查、20/20 次确认前风险披露。四条失败路线结算后能重铸，安全路线保留避损提示。[失败结算](../build/game-forge/round-3/qa/full/F01-settlement.png) · [较安全结算](../build/game-forge/round-3/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-3/qa/full/results.json) |
+| 60 秒持续交互 | PASS | 64.275 秒、132 次真实点击、6 次重开，完成 3 条 F01 与 3 条 S00，共 9 个应有落锤结果。[持续交互重开](../build/game-forge/round-3/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序](../build/game-forge/round-3/qa/supplement/results.json) |
+| 边界 | PASS | 320 × 480 通过超时、连按、路线保存和刷新。回退及重铸保留已确认路线，刷新清空。[超时](../build/game-forge/round-3/qa/supplement/boundary-timeout-narrow.png) · [路线保留](../build/game-forge/round-3/qa/supplement/boundary-route-preservation-narrow.png) · [刷新](../build/game-forge/round-3/qa/supplement/boundary-refresh-clears-narrow.png) · [边界日志](../build/game-forge/round-3/qa/supplement/results.json) |
+
+首次专项报告保留 FAIL。最小序列为挂起音频 → 实际落锤 → 恢复 → 重试 → 开始 → 新一次落锤。原脚本从准备采样的时刻开始计时，将探针定位按钮及发送输入的等待计入 240 ms 门槛，虽然该次已经录到一声。以发行页面实际接收的可信指针事件和 PCM 对齐后，同一候选通过。[原始报告](../build/game-forge/round-3/qa/target/results.json) · [对齐复测](../build/game-forge/round-3/qa/target-aligned/results.json)
+
 ## [round-2] GF-006 · 单次落锤火星独立验收（2026-11-30）
 
 **PASS，专项和四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。通过 `http://127.0.0.1:8765/gf006-v2/www/release/` 实测发行包。发行 PCK SHA-256 `36447536996a7c8bb170a048e0513f855c6ba9f4c0bc43cf482921b63c2945d2`。同源只读探针用于定位画布及读取路线事实，截图和 Chrome 控制台来自独立收到实际输入的发行包。核对了 Kenney 原包的 CC0 1.0 许可与透明 `star_01.png` 的文件哈希。[制品校验清单](../build/game-forge/round-2/qa/artifacts.sha256)

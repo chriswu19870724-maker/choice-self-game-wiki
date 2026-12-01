@@ -1,6 +1,6 @@
 # GAME_FORGE 进度
 
-已完成 2 个开发迭代，连续 2 轮独立 Tester 全部通过。Round-0 为接管基线。
+已完成 3 个开发迭代，连续 3 轮独立 Tester 全部通过。Round-0 为接管基线。
 
 ## 接管基线
 
@@ -68,3 +68,24 @@
 - 对核定候选实跑专项与四类门禁。桌面和窄屏录得主动偏早、命中、偏晚及重铸火星，轨道内像素不变。开始、超时无火星，连点只触发一次，重试可再现。快速切页返回的 210.2 ms 帧已清除火星，39 ms 内发起刷新后回到初始截图，外部请求为 0。
 - 冒烟 10.011 秒零错误；五路线 30/30、风险披露 20/20；持续交互 61.839 秒完成 4 局；窄屏超时、连按、状态保留及刷新通过。
 - Tester 仅新增验收记录和本轮证据。制品哈希、截图、控制台与输入日志见 [TEST_REPORT.md](TEST_REPORT.md)。
+
+## [round-2] Balancer · GF-007 评估可派发
+
+- 核对 GDD 的即时反馈承诺、TECH 的权威状态规则及三切片中短音效的独立验收范围。对照 round-2 TEST_REPORT、CHANGELOG 和发行包截图。火星在窄屏和重铸中可见，工程实测有首次落锤结果且四类门禁通过。约 18 px、340 ms 内结束的小火星依赖玩家仍注视轨道，短击声可独立提示这次主动落锤已经受理。旧版 B 没感知落锤结果是历史信号。现版声音是否提升掌控感仍待实测，且声音无法单独解释结果或验证重铸意愿。[窄屏火星](../build/game-forge/round-2/qa/target/narrow-hit-rapid-clicks-spark.png) · [淡出后画面](../build/game-forge/round-2/qa/target/narrow-hit-rapid-clicks-settled.png) · [历史盲测](https://github.com/chriswu19870724-maker/choice-self-game-wiki/blob/main/docs/qa/original-demo-blind-playtest.md)
+- 建议 GF-007 **READY** 供主控派 Asset。Kenney 官方 Impact Sounds 已标明 CC0，具体短金属音由 Asset 核对原包后选定。现有结算入口已区分真实落锤和超时，Godot 原生单次播放可读该事实。Tester 应确认发行包实际可出声，并验证静音、音频不可用、连点及超时边界。仅更新这张卡的建议和证据，本次为体验评审。[看板专项门禁](TASK_BOARD.md#gf-007-派发建议与专项门禁)
+
+## [round-3] Asset · GF-007 金属击声素材
+
+- Kenney 官方原包自带的 `License.txt` 标明 Impact Sounds 1.0、Kenney、CC0 1.0。选用 `Audio/impactMetal_medium_001.ogg`，一条约 143 ms 的短金属碰击声。原 ZIP SHA-256 `029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8`。包内许可证随资源。[官方素材](https://kenney.nl/assets/impact-sounds) · [包内许可](../assets/audio/LICENSE-Kenney-Impact-Sounds.txt)
+
+## [round-3] Asset · GF-007 落锤声开发自测（2026-12-01）
+
+- Godot 的 Web Sample 和 Stream 两条原生试验路径均录得普通落锤声。挂起 Chrome 音频上下文，主动落锤，等 300 ms 后恢复，两条路径均延迟播放同一次碰击。Stream 复现实测峰值 0.344、可辨波形约 102 ms。最终方案沿用同一音源，Godot 原生走 `AudioStreamPlayer`。Web 现有 HTML 模板为这条音效使用标准 Web Audio，从 PCK 内唯一一份未改动的 Ogg 字节预解码，可信画布输入可恢复音频。落锤只在上下文已运行且音源已就绪时立即播放，恢复只改变音频状态，挂起期间的动作不排队。[原生 Stream 补播复现](../build/game-forge/round-3/dev/stream-prototype/self-test.json) · [Godot 播放器](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer.html) · [Web Audio 标准](https://webaudio.github.io/web-audio-api/#dom-baseaudiocontext-state)
+- Chrome 158.0.8127.37 的最终混音输出实时录制为 WAV。桌面偏早连点、重试后主动偏晚、失败后重铸、窄屏命中、恢复后的新一次落锤，各录得一声相同波形。峰值均为 0.344888，高于 0.006 振幅的波形跨度为 72.94 ms。开始与六秒超时的录音均为零。挂起期间正常显示落锤结果，恢复后 448 ms 的录音为零。重试再落锤后正常出声并可继续派遣，刷新后无待播放音效。另以 Chrome `--mute-audio` 会话验证视觉反馈与派遣；该方式静音范围为测试浏览器进程。Godot T2-08 67/67、T2-09 24/24。[正常播放记录](../build/game-forge/round-3/dev/dedicated-v1/self-test.json) · [偏早录音](../build/game-forge/round-3/dev/dedicated-v1/desktop-early.wav) · [恢复静音录音](../build/game-forge/round-3/dev/dedicated-v1/desktop-resumed-silent.wav) · [恢复后新一锤的录音](../build/game-forge/round-3/dev/dedicated-v1/desktop-fresh-strike-after-resume.wav) · [静音场景](../build/game-forge/round-3/dev/dedicated-muted/muted-dispatch.png)
+- 原文件 SHA-256 `e8a9eaba7c4d27422e4eeb3e6c7100d5d7dc0f83e005efc98c960adcc5265337`，以 `assets/audio/forge-strike.ogg.bin` 原字节随 Godot 导出。最终发行候选 `/private/tmp/choice-self-pillars/gf007-dedicated-v1/www/release/` PCK SHA-256 `41402e4065fc34f25cc3f8575cd8f2c990cba1704b14476d1a29ab63c8cd0597`，HTML SHA-256 `6dd9d33b2a7dbee7d84a2ab8954ea9a62bbae4fc80cd9843e037cdbe5dbe3a9f`。同源 `/touch/` 探针 PCK SHA-256 `6b3def74398022b95130dc74f830ae981674048090457ea9ea65acc6b1579d51`。用 `zsh build/game-forge/round-3/dev/rebuild-candidate.sh <未占用目录名>` 重建，运行 `node build/game-forge/round-3/dev/dedicated-v1/self-test.cjs` 复测。开发自测通过，交独立 Tester 验收。
+
+## [round-3] Tester · GF-007 独立验收通过
+
+- 用可信落锤输入对齐 Chrome 实际 PCM。偏早、命中、主动偏晚、重铸和恢复后的新落锤各一声，五段有效波形一致。开始、超时、从挂起恢复及刷新后的首次音频解锁均无补播。首次计时断言及原始证据仍保留。
+- 在 Chrome 进程静音和专用 Web Audio 构造被拒的会话中，真实连按、有火星与文字的判定及派遣继续均通过。静音验证范围为隔离的浏览器进程，标签级未实测。
+- 冒烟 10.012 秒零错误，五路线 30/30、风险披露 20/20，持续交互 64.275 秒完成 6 局，320 × 480 边界通过。Tester 仅新增验收记录和证据。制品哈希、截图、录音和日志见 [TEST_REPORT.md](TEST_REPORT.md)。

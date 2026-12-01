@@ -10,3 +10,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_forge")
+
+[node name="StrikeSound" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0
