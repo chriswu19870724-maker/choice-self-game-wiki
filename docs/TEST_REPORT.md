@@ -1,5 +1,16 @@
 # GAME_FORGE 测试报告
 
+## [round-3] GF-011 · 最终 Mac 试玩包独立交付验收（2026-12-01）
+
+**PASS。** 使用 macOS `ditto -x -k` 在新临时目录解压最终 [折锋谷-round-3-Mac.zip](../build/game-forge/折锋谷-round-3-Mac.zip)。ZIP CRC 全部通过，SHA-256 为 `4158eba34497dfa9a86cbcba47da86152fa9b2856a692bae39c0598a289b7852`。解压后的「启动试玩.command」权限为 `0755`，字节与现有启动器一致。README 只有双击启动和 Python 3 要求。12 个发行文件逐个与已验收 round-3 候选的 SHA-256 匹配，包内只有这些文件、启动器和 README，浏览器确认包内无 QA 探针。[逐文件校验](../build/game-forge/round-3/package-qa/manifest.json)
+
+| 门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| 解压后启动及 10 秒观察 | PASS | 实际执行包内启动器，使用 `--no-open`，由隔离 Chrome `158.0.8127.37` / Playwright `1.65.1` 打开生成的本机地址。首屏 3.536 秒可操作，观察 10.011 秒零控制台 error、页面异常和失败请求。首次打开及刷新，HTML、JS、PCK、WASM 的 HTTP 响应均为 200。[启动日志](../build/game-forge/round-3/package-qa/launcher.log) · [初始截图](../build/game-forge/round-3/package-qa/F01-before-start.png) |
+| 真实失败、重铸与刷新 | PASS | 从解压后的无探针发行包操作 F01，完成首铸、派遣、四站选择。四次确认前的风险披露均可见，松风口失败仅结算剑折断及阿禾轻伤返庄。继续真实落锤重铸，看到 Demo 结束；刷新与初始截图逐像素相同，新一轮路线未确认。外置只读参考单独运行，用于定位控件和核对状态。发行包实际输入、截图及控制台独立留存。[失败结算](../build/game-forge/round-3/package-qa/F01-settlement.png) · [重铸结束](../build/game-forge/round-3/package-qa/F01-end.png) · [刷新截图](../build/game-forge/round-3/package-qa/F01-fresh-after-refresh.png) · [浏览器结果和输入](../build/game-forge/round-3/package-qa/results.json) |
+
+测试覆盖包内启动器、回环服务与 Chrome 实际打开，默认浏览器自动唤起和 Finder 双击未单独实测。此项是同字节游戏制品的最终包装检查，沿用 round-3 四类结论并维持开发轮次。
+
 ## [round-3] GF-007 · 落锤音效独立验收（2026-12-01）
 
 **PASS，音效专项和四类门禁通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8765/gf007-dedicated-v1/www/release/`，PCK SHA-256 `41402e4065fc34f25cc3f8575cd8f2c990cba1704b14476d1a29ab63c8cd0597`，HTML SHA-256 `6dd9d33b2a7dbee7d84a2ab8954ea9a62bbae4fc80cd9843e037cdbe5dbe3a9f`。[制品校验清单](../build/game-forge/round-3/qa/artifacts.sha256)

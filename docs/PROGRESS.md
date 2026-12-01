@@ -2,6 +2,8 @@
 
 已完成 3 个开发迭代，连续 3 轮独立 Tester 全部通过。Round-0 为接管基线。
 
+当前等待 round-3 无引导试玩。首铸、风险理解和重铸意愿缺当前版本的玩家证据；短定格是否值得做取决于该观察。新版任务回报契约待范围确认。最新候选以独立验收通过的 Mac 本地试玩包交付。
+
 ## 接管基线
 
 1. 2026-11-30 · 最终 Mac 灰盒压缩包解压后通过 Chrome 自动化检查；折锋谷候选 Web 版五路线 30/30。见 [原验收](ACCEPTANCE.md)。
@@ -89,3 +91,20 @@
 - 用可信落锤输入对齐 Chrome 实际 PCM。偏早、命中、主动偏晚、重铸和恢复后的新落锤各一声，五段有效波形一致。开始、超时、从挂起恢复及刷新后的首次音频解锁均无补播。首次计时断言及原始证据仍保留。
 - 在 Chrome 进程静音和专用 Web Audio 构造被拒的会话中，真实连按、有火星与文字的判定及派遣继续均通过。静音验证范围为隔离的浏览器进程，标签级未实测。
 - 冒烟 10.012 秒零错误，五路线 30/30、风险披露 20/20，持续交互 64.275 秒完成 6 局，320 × 480 边界通过。Tester 仅新增验收记录和证据。制品哈希、截图、录音和日志见 [TEST_REPORT.md](TEST_REPORT.md)。
+
+## [round-3] Balancer · GF-008 阻塞及整体体验评审
+
+- 核对 GDD 的即时反馈和 10 秒体验承诺、TECH 的权威状态规则，逐项对照 round-3 TEST_REPORT、CHANGELOG、首铸与重铸结果截图及代码。真实落锤后标记已停在落锤时的位置，结果保持可读，首铸可立即派遣或主动重试；火星约 340 ms 内消失，独立验收已记录紧随真实输入的一次短击声。静音和音频不可用时仍有停点、火星及结果，派遣可继续。窄屏首屏仍可看到停点和「本轮已落锤」，详细结果在下沿之外。当前证据无法表明再加停顿能解决独立问题。GF-008 评审 **BLOCKED**，待同版本无引导试玩定位可复现的击打节奏问题。[窄屏落锤](../build/game-forge/round-3/qa/target-aligned/narrow-hit.png) · [重铸结果](../build/game-forge/round-3/qa/target-aligned/desktop-reforge.png) · [静音火星](../build/game-forge/round-3/qa/visual-degradation/browser-mute-spark-frame.png) · [静音派遣](../build/game-forge/round-3/qa/visual-degradation/browser-mute-blocked-dispatch.png)
+- **暂未签署「可玩性达标」。** 四类工程门禁验证功能和可操作时间。当前候选还需无引导玩家行为及事后原话，填补三项观察。首局是否在前约 10 秒找到主动动作，能否说明时机与结果的关系并尝试调整；节点确认前能否复述四站累计规则及剑折断、阿禾轻伤返庄的代价；经历失败后是否主动进入并完成重铸、愿不愿再铸及理由。全程较安全时重铸记为未观察。旧 A/B 反馈用于定位观察点，保留其版本边界。仅补评审与证据，不计开发轮次。[既有盲测流程](https://github.com/chriswu19870724-maker/choice-self-game-wiki/blob/main/docs/qa/original-demo-blind-playtest.md) · [GF-008 重新评审条件](TASK_BOARD.md#gf-008-重新评审条件)
+
+## [round-3] Dev-Sys · GF-011 Mac 盲测包交付准备
+
+- 将已通过验收的 round-3 Web 候选原样包装成 `build/game-forge/折锋谷-round-3-Mac.zip`。解压说明只写双击启动器和 Python 3 要求。沿用已有 Mac 启动器，包内保留三份许可及 12 个原样发行文件，未包含 QA 探针。ZIP SHA-256 `4158eba34497dfa9a86cbcba47da86152fa9b2856a692bae39c0598a289b7852`。PCK `41402e4065fc34f25cc3f8575cd8f2c990cba1704b14476d1a29ab63c8cd0597`、HTML `6dd9d33b2a7dbee7d84a2ab8954ea9a62bbae4fc80cd9843e037cdbe5dbe3a9f`，均与 round-3 验收候选一致。[逐文件校验](../build/game-forge/round-3/package-dev/manifest.json)
+- 最终 ZIP 完整性校验通过，用 macOS `ditto` 实际解压，启动器权限 0755，12 个发行文件逐个复核。执行解压后的启动器，以 Chrome 158.0.8127.37 打开本机地址，游戏首屏正常渲染、关键文件均为 200，控制台、页面与请求均无错误。自测由 Playwright 打开浏览器，独立验收再走用户实际入口。[首屏](../build/game-forge/round-3/package-dev/extracted-start.png) · [浏览器日志](../build/game-forge/round-3/package-dev/smoke.json)
+- 此项为交付准备，未改游戏源码，未部署，不增加开发轮次。候选交独立 Tester 从最终 ZIP 验收。
+
+## [round-3] Tester · GF-011 最终 Mac 试玩包独立验收通过
+
+- 使用 macOS ditto 从最终 ZIP 新解压，校验 ZIP SHA-256、启动器 0755 权限、只含启动说明的 README 及 12 个同字节发行文件。包内无 QA 探针。
+- 实际执行解压后的启动器，隔离 Chrome 验证首屏 3.536 秒可操作，观察 10.011 秒零错误，关键文件 HTTP 均为 200。实点 F01，完成失败、重铸结束并刷新，初始画面恢复。
+- 测试使用 `--no-open` 交由 Playwright 打开浏览器，默认浏览器唤起未单独实测。仅验证最终包装并保留证据，游戏迭代数维持。逐文件哈希、截图和日志见 [TEST_REPORT.md](TEST_REPORT.md)。
