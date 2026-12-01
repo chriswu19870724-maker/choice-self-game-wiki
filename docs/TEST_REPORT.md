@@ -1,5 +1,20 @@
 # GAME_FORGE 测试报告
 
+## [round-2] GF-006 · 单次落锤火星独立验收（2026-11-30）
+
+**PASS，专项和四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。通过 `http://127.0.0.1:8765/gf006-v2/www/release/` 实测发行包。发行 PCK SHA-256 `36447536996a7c8bb170a048e0513f855c6ba9f4c0bc43cf482921b63c2945d2`。同源只读探针用于定位画布及读取路线事实，截图和 Chrome 控制台来自独立收到实际输入的发行包。核对了 Kenney 原包的 CC0 1.0 许可与透明 `star_01.png` 的文件哈希。[制品校验清单](../build/game-forge/round-2/qa/artifacts.sha256)
+
+| 门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| 火星出现、淡出与轨道可读 | PASS | 1280 × 800 的偏早、重试后主动偏晚和失败后重铸，以及 320 × 480 的命中均在落锤后出现一次时机停点旁的火星，随后消失。实拍帧与淡出后画面对照，火星区为约 18 × 18–20 px，时机轨道内变化像素为 0。窄屏命中连点 3 次，仅一条结果和一处火星。[桌面偏早](../build/game-forge/round-2/qa/target/desktop-early-spark.png) · [桌面偏晚](../build/game-forge/round-2/qa/target/desktop-retry-late-spark.png) · [重铸](../build/game-forge/round-2/qa/target/desktop-reforge-spark.png) · [窄屏命中](../build/game-forge/round-2/qa/target/narrow-hit-rapid-clicks-spark.png) · [同屏淡出后](../build/game-forge/round-2/qa/target/narrow-hit-rapid-clicks-settled.png) |
+| 开始、超时、快速切页与刷新 | PASS | 只点击开始无火星，6 秒超时即时与消失后画面一致。另一次主动落锤先录得可见火星，随后真实点击派遣和返回，落锤后 150.5 ms 已返回，210.2 ms 的真实帧已无火星。该帧仍早于 340 ms 的自然结束；两次切页均可操作。主动落锤后 39 ms 开始刷新，回到与初始逐像素一致的画面。专项记录 70 条本地或浏览器内部请求，外部请求和浏览器错误均为 0。[仅开始](../build/game-forge/round-2/qa/target/narrow-started.png) · [超时](../build/game-forge/round-2/qa/target/desktop-timeout-immediate.png) · [切页前快照](../build/game-forge/round-2/qa/target/rapid-strike-active.png) · [返回帧](../build/game-forge/round-2/qa/target/rapid-dispatch-return.png) · [刷新](../build/game-forge/round-2/qa/target/rapid-refresh-clean.png) · [专项输入时序及控制台](../build/game-forge/round-2/qa/target/results.json) |
+| 10 秒冒烟 | PASS | 首屏可操作 6.150 秒，实点后首次收到落锤结果 8.186 秒。观察 10.011 秒，控制台 error、页面异常、失败请求均为 0。[首屏](../build/game-forge/round-2/qa/supplement/smoke-ready.png) · [10 秒截图](../build/game-forge/round-2/qa/supplement/smoke-after-ten-seconds.png) · [日志](../build/game-forge/round-2/qa/supplement/results.json) |
+| 全链路 | PASS | F01–F04、S00 均跑完，5/5 路线、30/30 检查、20/20 次确认前风险披露。32 组静态截图与同源探针逐像素一致，失败结算、重铸及安全避损符合基线。[失败结算](../build/game-forge/round-2/qa/full/F01-settlement.png) · [较安全结算](../build/game-forge/round-2/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-2/qa/full/results.json) |
+| 60 秒持续交互 | PASS | 持续 61.839 秒、88 次真实点击、4 次重开，完成 2 条 F01 与 2 条 S00，共 6 个应有落锤结果。含重加载的最大输入间隔 5.362 秒。重复输入无额外判定，结算保持一致。[首轮结束](../build/game-forge/round-2/qa/supplement/pressure-first-run-ended.png) · [时长结束重开](../build/game-forge/round-2/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序与控制台](../build/game-forge/round-2/qa/supplement/results.json) |
+| 边界 | PASS | 320 × 480 完成超时、重试、连按、选暂定路线后回退、重铸和刷新。已确认路线在回退和重铸时保持，刷新清空四站选择。[路线保留](../build/game-forge/round-2/qa/supplement/boundary-route-preservation-narrow.png) · [窄屏刷新](../build/game-forge/round-2/qa/supplement/boundary-refresh-clears-narrow.png) · [边界日志](../build/game-forge/round-2/qa/supplement/results.json) |
+
+专项额外使用带时间戳的 Chrome 实际渲染帧，并用普通截图对照淡出后的画面。初次并行执行的单张截图错过短暂火星。拆开执行后采集到实际帧，快速返回的画面也在自然结束前完成。原采集诊断留在 `build/game-forge/round-2/qa/target-initial-capture/` 和 `target-frame-capture/`，最终验收证据在 `target/`。未改动候选制品。
+
 ## [round-1] GF-010 · 窄屏首铸按钮独立验收（2026-11-30）
 
 **PASS，专项和四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8765/gf010-final/www/release/` 的 PCK SHA-256 为 `ecba74a8a209d6e01c307634dc2e1f3043a1f25a26cbcf7539f20addb3c42b18`。仅用同源 `touch/` 只读探针定位画布和读状态，发行包同样收到实际点击，并独立记录日志和截图。[制品校验清单](../build/game-forge/round-1/qa/artifacts.sha256)

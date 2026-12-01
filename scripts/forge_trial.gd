@@ -159,9 +159,18 @@ var expedition_run_state := ExpeditionRunState.new()
 
 
 class TimingTrack extends Control:
+	const STRIKE_SPARK_TEXTURE := preload("res://assets/effects/forge-strike-spark.png")
+	const STRIKE_SPARK_SOURCE := Rect2(96, 96, 320, 320)
+	const STRIKE_SPARK_SIZE := 24.0
+	const STRIKE_SPARK_GAP := 9.0
+	const STRIKE_SPARK_HOLD_SECONDS := 0.10
+	const STRIKE_SPARK_FADE_SECONDS := 0.24
+
 	var progress_ratio := 0.0
 	var hit_start_ratio := 0.0
 	var hit_end_ratio := 1.0
+	var strike_spark_opacity := 0.0
+	var strike_spark_tween: Tween
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(0, 76)
@@ -171,6 +180,23 @@ class TimingTrack extends Control:
 		progress_ratio = clampf(progress, 0.0, 1.0)
 		hit_start_ratio = hit_start
 		hit_end_ratio = hit_end
+		queue_redraw()
+
+	func show_strike_spark() -> void:
+		clear_strike_spark()
+		_set_strike_spark_opacity(1.0)
+		strike_spark_tween = create_tween()
+		strike_spark_tween.tween_interval(STRIKE_SPARK_HOLD_SECONDS)
+		strike_spark_tween.tween_method(_set_strike_spark_opacity, 1.0, 0.0, STRIKE_SPARK_FADE_SECONDS)
+
+	func clear_strike_spark() -> void:
+		if strike_spark_tween != null:
+			strike_spark_tween.kill()
+			strike_spark_tween = null
+		_set_strike_spark_opacity(0.0)
+
+	func _set_strike_spark_opacity(opacity: float) -> void:
+		strike_spark_opacity = opacity
 		queue_redraw()
 
 	func _draw() -> void:
@@ -187,6 +213,13 @@ class TimingTrack extends Control:
 		var marker_x := progress_ratio * size.x
 		draw_line(Vector2(marker_x, 9.0), Vector2(marker_x, lane_y + lane_height + 10.0), COLOR_TEXT, 3.0, true)
 		draw_circle(Vector2(marker_x, 9.0), 6.0, COLOR_ACCENT)
+		if strike_spark_opacity > 0.0:
+			var spark_x := marker_x + STRIKE_SPARK_GAP
+			if spark_x + STRIKE_SPARK_SIZE > size.x:
+				spark_x = marker_x - STRIKE_SPARK_GAP - STRIKE_SPARK_SIZE
+			var spark_rect := Rect2(spark_x, 0.0, STRIKE_SPARK_SIZE, STRIKE_SPARK_SIZE)
+			var spark_color := Color(COLOR_ACCENT, strike_spark_opacity)
+			draw_texture_rect_region(STRIKE_SPARK_TEXTURE, spark_rect, STRIKE_SPARK_SOURCE, spark_color)
 
 
 func _ready() -> void:
@@ -452,6 +485,8 @@ func _on_strike_pressed() -> void:
 func _resolve_result(result_name: String, result_description: String, result_color: Color, struck: bool) -> void:
 	attempt_active = false
 	current_result_name = result_name
+	if struck:
+		timing_track.show_strike_spark()
 	strike_button.disabled = true
 	strike_button.text = "本轮已落锤" if struck else "本轮已结束"
 	retry_button.visible = true
@@ -476,6 +511,7 @@ func _resolve_result(result_name: String, result_description: String, result_col
 func _reset_attempt() -> void:
 	if forge_phase == ForgePhase.COMPLETE:
 		return
+	timing_track.clear_strike_spark()
 	elapsed_seconds = 0.0
 	attempt_active = forge_phase == ForgePhase.REFORGE
 	current_result_name = ""
@@ -1285,6 +1321,7 @@ func _confirmed_route_name(node_number: int) -> String:
 func _show_dispatch_brief() -> void:
 	if current_result_name.is_empty() or not is_instance_valid(dispatch_page):
 		return
+	timing_track.clear_strike_spark()
 	dispatch_result_label.text = "当前这把剑的锻造结果：" + current_result_name
 	if current_result_name == "命中":
 		dispatch_result_label.text += "\n这把剑通过沉桥更可靠。"
