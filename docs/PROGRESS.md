@@ -2,7 +2,7 @@
 
 已完成 6 个开发迭代，连续 6 轮独立 Tester 全部通过。Round-0 为接管基线。
 
-Round-3 已收到项目方试玩反馈：相较上一版，感受不到玩法和细节的丰富，仍是骨架。当前结论为内部原型，完整版本上线验收未通过。首铸、风险理解和重铸意愿仍待独立玩家观察；新版玩法闭环待范围确认。最新候选以独立验收通过的 Mac 本地试玩包交付。
+当前交付为 round-6 Mac 内部试玩候选。新版已串通铸造、派遣回报、领取和再投入，并加入西山遗窑三段任务和三步铸造。正式上线待当前版玩家反馈及产品验收。
 
 ### Round-3 项目方试玩与发布判断
 
@@ -172,3 +172,21 @@ Round-3 已收到项目方试玩反馈：相较上一版，感受不到玩法和
 - 桌面和 320 × 480 实跑三步首铸和再铸，入炉一次扣料、锻打锁仓、淬火才入槽、双击不穿透。超时保留旧剑和已付矿料，免费重计时。实际帧确认炉火、火星、白汽和两种品质。可信点击实测淬火后 309.2 ms 可进入采矿预告，首次取证失败仍保留。
 - GF-012 三条首循环 34.900、21.491、24.127 秒，GF-013 三段任务、图纸和清空通过。原版四类均通过，五路线 30/30、风险披露 20/20、10.010 秒零错误、持续交互 73.362 秒完成 7 局。
 - Tester 仅新增验收记录及本轮证据。制品哈希、截图、可信输入及状态快照见 [TEST_REPORT.md](TEST_REPORT.md)。
+
+## [round-6] Dev-Sys · GF-017 新版山庄 Mac 试玩包交付准备
+
+- 将已通过验收的 Web 发行原样包装成 `build/game-forge/铸剑山庄-round-6-Mac.zip`。包内 13 个发行文件含四份许可，逐文件与原发行字节一致。沿用权限 0755 的 Mac 启动器，中文 README 仅写解压、双击和 Python 3 要求。包内无 QA 探针。ZIP SHA-256 `edecd408aecf1724a54ff394c15cb61d3ceca2b61f0f70cfdced5aa1985a73c8`，PCK `fae5a5e547052901116f3a3d582be5d396d04a0221700b7c30aa5eec6053d900`、HTML `37759403ca20735b7817414f9dbfab96518521836281bd3445b37cc55b3953b0`。[逐文件校验](../build/game-forge/round-6/package-dev/manifest.json)
+- 最终 ZIP 完整性校验通过，用 macOS `ditto` 实际解压，复核启动器权限和 13 个文件的哈希。执行解压后的启动器，以 Chrome 158.0.8127.37 打开本机地址，关键资源 HTTP 均为 200。实点「新版山庄」进入初始 2 矿料的场景，浏览器零错误。开发自测由 Playwright 打开 Chrome，默认浏览器唤起没有单独测试。[主菜单](../build/game-forge/round-6/package-dev/extracted-start.png) · [新版山庄入口结果](../build/game-forge/round-6/package-dev/extracted-workshop.png) · [浏览器日志](../build/game-forge/round-6/package-dev/smoke.json)
+- 此项为交付准备，未改游戏源码，未重导出 Web，未部署，不增加开发轮次。候选交独立 Tester 从最终 ZIP 验收。
+
+## [round-6] Tester · GF-017 最终 Mac 试玩包独立验收通过
+
+- 使用 macOS ditto 从最终 ZIP 新解压，校验 SHA-256、0755 启动器、仅含启动说明的 README 及 13 个同字节发行文件。包内无 QA 探针。
+- 实际执行包内启动器，隔离 Chrome 验证菜单 3.397 秒可操作，观察 10.012 秒零错误，关键文件 HTTP 均为 200。实点三步铸造、15.155 秒试剑、领取、升阶及继续派遣，刷新后会话恢复初始。
+- 用 `--no-open` 交由 Playwright 打开 Chrome。默认浏览器唤起及 Finder 双击未单独实测。无游戏改动和新增开发轮次。哈希、截图与时序见 [TEST_REPORT.md](TEST_REPORT.md)。
+
+## [round-6] Balancer · 阶段体验评审
+
+- round-3 项目方体验认为版本仍是骨架。round-6 已有工程证据支持明确的可交付差异。玩家可主动入炉、锻打、淬火，选采矿或试剑，领取实际回报后再铸或升阶，随后玩西山三段并收藏图纸。三条首循环实测 21.491–34.900 秒。最终 Mac 包独立解压，经包内启动器在 Chrome 跑通首轮升阶和继续派遣，原版五路通过。项目方原反馈仅用于定位变化，当前版尚无同口径的玩家体验结论。[窄屏淬火](../build/game-forge/round-6/qa/frames/narrow-steam.png) · [最终包升阶](../build/game-forge/round-6/package-qa/package-reinvested.png)
+- GF-016 的最小工程目标已具备。两个窄屏出炉画面同时用不同剑名、8/10 剑况及不同色调区分品质，视觉即可读取。当前只有两种确定性结果，共用白汽；正式分级揭晓、随机掉率和玩家是否能一眼记住仍无结论。建议在同版无引导试玩中记录实际看漏或混淆，再决定是否派独立揭晓切片。[淬亮 10](../build/game-forge/round-6/qa/target/narrow-first-output.png) · [粗制 8](../build/game-forge/round-6/qa/target/narrow-reforge-output.png)
+- 仅建议一项优先产品门槛。将西山第三段实际获得的回火图纸用于解锁一张可铸配方，核验领取前后入口、真实投入与可辨识出炉，使玩家知道收藏之后能做什么。本版图纸只收藏且离开或刷新清空。当前可签内部试玩工程交付，正式上线暂未签署，仍需当前版无引导玩家证据、下一目标有用途和最终发行范围验证。评审写入看板，未改实现或迭代数。[图纸已收藏](../build/game-forge/round-6/qa/gf013/narrow-collected.png) · [阶段体验门槛](TASK_BOARD.md#round-6-阶段体验门槛)

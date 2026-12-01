@@ -1,5 +1,16 @@
 # GAME_FORGE 测试报告
 
+## [round-6] GF-017 · 最终 Mac 试玩包独立交付验收（2026-12-01）
+
+**PASS。** 使用 macOS `ditto -x -k` 在新临时目录解压 [铸剑山庄-round-6-Mac.zip](../build/game-forge/铸剑山庄-round-6-Mac.zip)。ZIP CRC 全部通过，SHA-256 `edecd408aecf1724a54ff394c15cb61d3ceca2b61f0f70cfdced5aa1985a73c8`。解压后的「启动试玩.command」为 `0755`，原样复用现有启动器。README 只有双击启动和 Python 3 要求。13 个发行文件含四份许可，SHA-256 均与已验收 round-6 候选相同。包内无 QA 探针。[逐文件校验](../build/game-forge/round-6/package-qa/manifest.json)
+
+| 门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| 解压启动及 10 秒观察 | PASS | 实际执行包内启动器 `--no-open`，由隔离 Chrome `158.0.8127.37` / Playwright `1.65.1` 打开生成的本机地址。中文菜单 3.397 秒可操作，观察 10.012 秒零控制台 error、页面异常和失败请求。首次打开及刷新，HTML、JS、PCK、WASM 均返回 HTTP 200。[启动日志](../build/game-forge/round-6/package-qa/launcher.log) · [10 秒截图](../build/game-forge/round-6/package-qa/package-smoke-ten-seconds.png) |
+| 新版山庄实际首循环 | PASS | 从中文菜单进入，新版起始 2 矿料。实际入炉、锻打、淬火，只有淬火才入槽粗制铁剑 8。真实派遣试剑，等待 15.155 秒后领取 2 矿料、1 锻法，实际升为精钢剑 12 并将两项资源用完。从菜单可操作到再投入 21.309 秒，随后继续确认采矿出发。返回菜单或刷新，重新进入恢复初始。发行包实际输入、截图及控制台独立留存，外置只读参考仅用于定位和读状态。[待淬火](../build/game-forge/round-6/package-qa/package-awaiting-quench.png) · [领取](../build/game-forge/round-6/package-qa/package-claimed.png) · [精钢剑](../build/game-forge/round-6/package-qa/package-reinvested.png) · [刷新截图](../build/game-forge/round-6/package-qa/package-refreshed-workshop.png) · [操作与浏览器结果](../build/game-forge/round-6/package-qa/results.json) |
+
+验证范围为包内启动器、回环服务与 Chrome 实际打开，默认浏览器自动唤起和 Finder 双击未单独实测。原四类门禁沿用同字节 round-6 制品的独立结果。此项是最终包装验证，开发轮次维持。
+
 ## [round-6] GF-015 · 新版铸造台三步独立验收（2026-12-01）
 
 **PASS，三步专项、新版回归与原版四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8768/gf015-final-v2/www/release/`，PCK SHA-256 `fae5a5e547052901116f3a3d582be5d396d04a0221700b7c30aa5eec6053d900`，HTML SHA-256 `37759403ca20735b7817414f9dbfab96518521836281bd3445b37cc55b3953b0`。无探针发行包独立收到实际输入并记录截图和控制台。使用同源只读探针定位画布和读状态。[制品校验](../build/game-forge/round-6/qa/artifacts.sha256)
