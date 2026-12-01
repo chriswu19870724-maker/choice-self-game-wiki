@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="选择成就真我 - Web Demo"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/game_menu.tscn"
 
 [display]
 

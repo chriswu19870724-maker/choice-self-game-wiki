@@ -1,6 +1,6 @@
 # GAME_FORGE 进度
 
-已完成 3 个开发迭代，连续 3 轮独立 Tester 全部通过。Round-0 为接管基线。
+已完成 4 个开发迭代，连续 4 轮独立 Tester 全部通过。Round-0 为接管基线。
 
 Round-3 已收到项目方试玩反馈：相较上一版，感受不到玩法和细节的丰富，仍是骨架。当前结论为内部原型，完整版本上线验收未通过。首铸、风险理解和重铸意愿仍待独立玩家观察；新版玩法闭环待范围确认。最新候选以独立验收通过的 Mac 本地试玩包交付。
 
@@ -124,3 +124,16 @@ Round-3 已收到项目方试玩反馈：相较上一版，感受不到玩法和
 ## [round-4] 主控 · GF-012 派单
 
 - 采矿带回 4 矿料，试剑提供 2–3 矿料和一个锻法，用途有明确取舍。第一次再投入即完成首轮验收，会话允许继续派遣；精钢剑每件只可升级一次。实施依据见 [GF-009](GF-009.md)。
+
+## [round-4] Dev-GP · GF-012 新版山庄最小闭环
+
+- [主菜单](../scenes/game_menu.tscn)接通「新版山庄」和「折锋谷 · 原版试玩」。[新版场景](../scenes/workshop.tscn)的唯一会话状态由 [workshop.gd](../scripts/workshop.gd) 管理。入炉扣料、主动落锤、出发预告、15 秒任务、一次领取、再次铸造或升阶及后续派遣按 GF-009 实现。暂选任务和确认快照分开，预告与结算共用一份规则表。退出新版、刷新后重新进入均恢复 2 矿料和空装备。原折锋谷的脚本、主场景、HTML 模板与原字体逐字节一致。
+- 按已批准的内部字体方案为新版裁剪独立 222 码点、62,036 字节的小字库，旧版字库保持原样。菜单、两条预告、归来、再投入均实拍核对中文字符。原 OTF 为 Noto Sans CJK SC 2.004，带 [新版字体许可](../assets/fonts/LICENSE-Workshop-Demo-Noto-CJK.txt)；无运行时字库请求。开发初测在 320 × 480 复现「领取」第二击落到重新布局后的任务按钮。已在新版内过滤重复按压，并在最终候选重新实测。[浏览器输入 API](https://docs.godotengine.org/en/stable/classes/class_inputeventmousebutton.html)
+- 最终发行候选用 Chrome 158.0.8127.37 实点三条路线，均观察到约 15.1 秒返程及零浏览器错误。320 × 480 采矿从菜单到换剑为 25.06 秒，先走完超时、免费重新计时，再命中得到 10 剑况，领取后 4 矿料，花 2 再铸出 8 剑况。桌面偏早试剑为 17.33 秒，领取 2 矿料、1 锻法后升成 12 剑况精钢剑。命中试剑为 20.02 秒，确认前预告 3 矿料、1 锻法，领取后升成 14 剑况精钢剑并剩 1 矿料。两条试剑重复点升阶无额外扣料。三条均再派遣、返回主菜单、重进检查初始、刷新后进入原折锋谷，原路线保持未确认。原生 T2-08 67/67、T2-09 24/24。完整原五路线及四类门禁交独立 Tester。[输入与账面证据](../build/game-forge/round-4/dev/final-v2/self-test.json) · [菜单](../build/game-forge/round-4/dev/final-v2/mining-menu.png) · [采矿预告](../build/game-forge/round-4/dev/final-v2/mining-preview.png) · [归来待领取](../build/game-forge/round-4/dev/final-v2/mining-returned.png) · [试剑命中预告](../build/game-forge/round-4/dev/final-v2/hit-trial-preview.png) · [精钢剑](../build/game-forge/round-4/dev/final-v2/hit-trial-reinvested.png)
+- 发行目录为 `/private/tmp/choice-self-pillars/gf012-final-v2/www/release/`，PCK `88e297b80232337f1b452b362b2437d1ad88aa5d913859942cec2481d99ae5fc`，HTML `5b7a9b794f6fd2cd5b3b1102e59f861169f967e473d7ebdcea4f562c9d1d0c64`。同源只读探针目录 `www/touch/`，PCK `58f75ac255443fd8ef186f2ce18a6a2b2366663f4a18393273c1f5897dfe05e9`，发行包无 `window.__qa`。对上述 `www` 目录启动仅本机地址的 HTTP 服务，打开 `release/`。根目录运行 `zsh build/game-forge/round-4/dev/rebuild-candidate.sh <未占用目录名>` 可按既有 Godot 导出与压缩方式重建。自测命令为 `node build/game-forge/round-4/dev/self-test.cjs <www地址> <证据目录>`。未部署，未提交。
+
+## [round-4] Tester · GF-012 独立验收通过
+
+- 发行候选按三条手算路径实点，从菜单到首次实际再投入分别为 31.953、19.446、22.017 秒，均以实测 15.030–15.093 秒等待换取对应回报。窄屏中文、禁止提前领取、连按仅一次、再铸超时保留旧剑、精钢剑重获升阶资源仍不能再升、继续派遣、刷新及原版隔离均通过。
+- 原版四类门禁维持。10.012 秒冒烟零错误；五路线 30/30 与 20/20 风险披露；65.202 秒持续交互完成 7 局；窄屏边界通过。原版桌面与窄屏首屏 PNG 与 round-3 逐字节一致。
+- Tester 仅新增验收记录和证据。制品哈希、截图、输入与数值时序见 [TEST_REPORT.md](TEST_REPORT.md)。

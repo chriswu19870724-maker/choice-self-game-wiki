@@ -1,5 +1,26 @@
 # GAME_FORGE 测试报告
 
+## [round-4] GF-012 · 新版山庄最小闭环独立验收（2026-12-01）
+
+**PASS，新版专项与原版四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8766/gf012-final-v2/www/release/`，PCK SHA-256 `88e297b80232337f1b452b362b2437d1ad88aa5d913859942cec2481d99ae5fc`，HTML SHA-256 `5b7a9b794f6fd2cd5b3b1102e59f861169f967e473d7ebdcea4f562c9d1d0c64`。发行包无浏览器探针，实际收到输入并独立记录控制台和截图。同源只读探针用于定位画布和读状态。[制品校验](../build/game-forge/round-4/qa/artifacts.sha256)
+
+| 手算路径 | 结论 | 发行包实测 |
+| --- | --- | --- |
+| 320 × 480 采矿再铸 | PASS | 初始 2 矿料，入炉后 0。首铸超时免费重试，命中得淬亮铁剑，剑况 10。等待 15.093 秒后回报可领取，领取一次到账 4 矿料、0 锻法。再铸扣 2，故意超时仍持旧剑，免费重试实际落锤后才换为剑况 8 粗制铁剑。首循环 31.953 秒。[窄屏菜单](../build/game-forge/round-4/qa/target/mining-menu.png) · [预告](../build/game-forge/round-4/qa/target/mining-preview.png) · [再铸超时保留旧剑](../build/game-forge/round-4/qa/target/mining-reinvest-timeout-old-sword.png) · [再铸完成](../build/game-forge/round-4/qa/target/mining-reinvested.png) |
+| 1280 × 800 偏早试剑升阶 | PASS | 粗制铁剑剑况 8，预告 2 矿料、1 锻法。15.055 秒可领取。升为精钢剑 12，余额 0 矿料、0 锻法。首循环 19.446 秒。[预告](../build/game-forge/round-4/qa/target/early-trial-preview.png) · [归来待领取](../build/game-forge/round-4/qa/target/early-trial-returned.png) · [升阶](../build/game-forge/round-4/qa/target/early-trial-reinvested.png) |
+| 1280 × 800 命中试剑对照 | PASS | 淬亮铁剑剑况 10，确认前明确额外 1 份矿料，预告 3 矿料、1 锻法。15.030 秒可领取。升为精钢剑 14，余 1 矿料、0 锻法，首循环 22.017 秒。第二次试剑领取后持有 4 矿料、1 锻法，精钢剑仍无再升级入口。[加成预告](../build/game-forge/round-4/qa/target/hit-trial-preview.png) · [升阶](../build/game-forge/round-4/qa/target/hit-trial-reinvested.png) · [补料后仍不能重复升阶](../build/game-forge/round-4/qa/target/hit-trial-steel-with-upgrade-resources.png) |
+
+三条均从中文主菜单一键进入，关键中文可读，窄屏可滚动操作。预览切换和取消时未建立派遣快照，确认才建立。约 14.2 秒时仍在旅途，无领取入口，归来后余额也等到领取才变化。资源不足点击、入炉/出发/领取/升级连按均有负向断言。每条首循环后完成第二次派遣，退出重进和付料后刷新均恢复 2 矿料、0 锻法与空装备。随后从菜单进入原版，风险选择保持初始，桌面和窄屏原版首屏与 round-3 PNG 逐字节一致。三条截图和日志无浏览器或请求错误。[发行日志、输入与状态](../build/game-forge/round-4/qa/target/results.json) · [里程碑时间](../build/game-forge/round-4/qa/target/milestones.json)
+
+| 原版门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| 10 秒冒烟 | PASS | 从新菜单进入原版，3.077 秒可操作，4.242 秒收到真实落锤结果，观察 10.012 秒零错误。[首屏](../build/game-forge/round-4/qa/supplement/smoke-ready.png) · [日志](../build/game-forge/round-4/qa/supplement/results.json) |
+| 全链路 | PASS | 原 F01–F04、S00 各 6 项均通过，5/5 路线、30/30 检查、20/20 次确认前风险披露。旧断言照旧，增加了从菜单进入的实际操作。[失败结算](../build/game-forge/round-4/qa/full/F01-settlement.png) · [安全结算](../build/game-forge/round-4/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-4/qa/full/results.json) |
+| 60 秒持续交互 | PASS | 65.202 秒、164 次真实点击、7 次重开，完成 4 条 F01 与 3 条 S00，共 11 个预期落锤结果。[持续交互重开](../build/game-forge/round-4/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序](../build/game-forge/round-4/qa/supplement/results.json) |
+| 边界 | PASS | 320 × 480 通过原版超时、连按、选暂定路线后回退、重铸和刷新。回退及重铸保留已确认路线，刷新回主菜单后可进入干净旧版会话。[超时](../build/game-forge/round-4/qa/supplement/boundary-timeout-narrow.png) · [路线保留](../build/game-forge/round-4/qa/supplement/boundary-route-preservation-narrow.png) · [边界日志](../build/game-forge/round-4/qa/supplement/results.json) |
+
+本次结论适用于上述本机 Chrome Web 候选。里程碑中的页面到达时间取自截图落盘时间，首循环及等待时间取自实测会话的单调时钟。
+
 ## [round-3] GF-011 · 最终 Mac 试玩包独立交付验收（2026-12-01）
 
 **PASS。** 使用 macOS `ditto -x -k` 在新临时目录解压最终 [折锋谷-round-3-Mac.zip](../build/game-forge/折锋谷-round-3-Mac.zip)。ZIP CRC 全部通过，SHA-256 为 `4158eba34497dfa9a86cbcba47da86152fa9b2856a692bae39c0598a289b7852`。解压后的「启动试玩.command」权限为 `0755`，字节与现有启动器一致。README 只有双击启动和 Python 3 要求。12 个发行文件逐个与已验收 round-3 候选的 SHA-256 匹配，包内只有这些文件、启动器和 README，浏览器确认包内无 QA 探针。[逐文件校验](../build/game-forge/round-3/package-qa/manifest.json)
