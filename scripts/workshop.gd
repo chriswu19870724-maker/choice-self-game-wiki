@@ -61,7 +61,7 @@ const CHAIN_TASKS := [
 	},
 ]
 
-enum Phase { READY, FORGING, RETRY_FORGE, SELECTING, TRAVEL, REWARD }
+enum Phase { READY, FORGING, RETRY_FORGE, SELECTING, TRAVEL, REWARD, QUENCH }
 enum Blade { NONE, ROUGH, BRIGHT, STEEL }
 
 # The scene owns this session. The confirmed dispatch is a snapshot of the
@@ -70,6 +70,7 @@ var phase: Phase = Phase.READY
 var ore := 2
 var methods := 0
 var blade: Blade = Blade.NONE
+var pending_grade: Blade = Blade.NONE
 var condition := 0
 var remaining := 0.0
 var selected_task := ""
@@ -87,6 +88,8 @@ var sword_badge: SwordBadge
 var action_panel: VBoxContainer
 var task_panel: VBoxContainer
 var forge_panel: VBoxContainer
+var bench: ForgeBench
+var forge_step: Label
 var progress: TimingTrack
 var timing: Label
 var task_status: Label
@@ -100,6 +103,7 @@ var chain_button: Button
 var confirm_button: Button
 var cancel_button: Button
 var strike_button: Button
+var quench_button: Button
 var claim_button: Button
 
 
@@ -113,6 +117,85 @@ class TimingTrack extends Control:
 		draw_rect(Rect2(left, 7, right - left, 14), GREEN)
 		var marker := Vector2(size.x * position_ratio, 14)
 		draw_line(marker - Vector2(0, 13), marker + Vector2(0, 13), GOLD, 3.0, true)
+
+
+class ForgeBench extends Control:
+	enum Stage { IDLE, HEATING, STRUCK, COOLING }
+
+	const STRIKE_EFFECT_SECONDS := 0.36
+	const QUENCH_EFFECT_SECONDS := 0.46
+
+	var stage := Stage.IDLE
+	var effect_left := 0.0
+	var effect_duration := 0.0
+
+	func show_stage(next_stage: Stage) -> void:
+		stage = next_stage
+		effect_duration = 0.0
+		if stage == Stage.STRUCK:
+			effect_duration = STRIKE_EFFECT_SECONDS
+		elif stage == Stage.COOLING:
+			effect_duration = QUENCH_EFFECT_SECONDS
+		effect_left = effect_duration
+		set_process(effect_left > 0.0)
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		effect_left = maxf(0.0, effect_left - delta)
+		queue_redraw()
+		if effect_left <= 0.0:
+			set_process(false)
+
+	func _draw() -> void:
+		var hearth := Vector2(size.x * 0.5 - 53, 26)
+		var tank := Vector2(size.x * 0.5 + 53, 28)
+		var hot := stage == Stage.HEATING or stage == Stage.STRUCK
+		var light := Color("#eb8754") if hot else Color("#67545a")
+		draw_rect(Rect2(Vector2.ZERO, size), PANEL)
+		draw_rect(Rect2(hearth - Vector2(24, 16), Vector2(48, 34)), Color("#404651"))
+		draw_rect(Rect2(hearth - Vector2(18, 12), Vector2(36, 24)), light)
+		if hot:
+			draw_colored_polygon(PackedVector2Array([
+				hearth + Vector2(-13, 10), hearth + Vector2(-8, -4), hearth + Vector2(-3, 5),
+				hearth + Vector2(4, -10), hearth + Vector2(12, 10),
+			]), GOLD)
+		draw_rect(Rect2(tank - Vector2(25, 4), Vector2(50, 20)), Color("#364c5c"))
+		var water := Color("#8bdadf") if stage == Stage.COOLING else Color("#557b8b")
+		draw_line(tank - Vector2(25, 4), tank + Vector2(25, -4), water, 2.0, true)
+
+		if stage == Stage.HEATING:
+			_draw_billet(hearth + Vector2(18, -9), Color("#ffd08c"))
+		elif stage == Stage.STRUCK:
+			_draw_billet(hearth + Vector2(22, -9), Color("#f6ac63"))
+		elif stage == Stage.COOLING:
+			_draw_billet(tank + Vector2(-11, 0), Color("#b8e3dc"))
+
+		if effect_left > 0.0:
+			var strength := effect_left / effect_duration
+			if stage == Stage.STRUCK:
+				_draw_sparks(hearth + Vector2(25, -12), strength)
+			elif stage == Stage.COOLING:
+				_draw_steam(tank, strength)
+
+	func _draw_billet(at: Vector2, tint: Color) -> void:
+		draw_colored_polygon(PackedVector2Array([
+			at + Vector2(-16, -3), at + Vector2(12, -3), at + Vector2(20, 0),
+			at + Vector2(12, 3), at + Vector2(-16, 3),
+		]), tint)
+		draw_line(at + Vector2(-21, 0), at + Vector2(-16, 0), Color("#9b816a"), 3.0, true)
+
+	func _draw_sparks(at: Vector2, strength: float) -> void:
+		var sparks := Color(1.0, 0.78, 0.37, strength)
+		for ray in [Vector2(-13, -10), Vector2(0, -13), Vector2(13, -10), Vector2(16, 0)]:
+			draw_line(at + ray * 0.4, at + ray, sparks, 2.0, true)
+
+	func _draw_steam(at: Vector2, strength: float) -> void:
+		var vapor := Color(0.9, 0.98, 1.0, strength)
+		var rise := 7.0 + 8.0 * (1.0 - strength)
+		for offset in [-13.0, 0.0, 13.0]:
+			var curl := at + Vector2(offset, -rise)
+			draw_line(curl + Vector2(-3, 4), curl + Vector2(2, 0), vapor, 2.0, true)
+			draw_line(curl + Vector2(2, 0), curl + Vector2(-1, -6), vapor, 2.0, true)
 
 
 class SwordBadge extends Control:
@@ -153,6 +236,7 @@ func _process(delta: float) -> void:
 	if phase == Phase.FORGING:
 		if remaining <= 0.0:
 			phase = Phase.RETRY_FORGE
+			bench.show_stage(ForgeBench.Stage.IDLE)
 			notice = "本次没有落锤。矿料已付，可免费重新计时。"
 			_refresh()
 			_log("forge_timed_out")
@@ -185,6 +269,7 @@ func _begin_timing() -> void:
 	phase = Phase.FORGING
 	remaining = FORGE_SECONDS
 	notice = ""
+	bench.show_stage(ForgeBench.Stage.HEATING)
 	_refresh()
 
 
@@ -196,11 +281,23 @@ func _strike() -> void:
 		return
 	var elapsed := FORGE_SECONDS - remaining
 	var hit := elapsed >= FORGE_SECONDS * HIT_START and elapsed <= FORGE_SECONDS * HIT_END
+	pending_grade = Blade.BRIGHT if hit else Blade.ROUGH
+	phase = Phase.QUENCH
+	bench.show_stage(ForgeBench.Stage.STRUCK)
+	_refresh()
+	_log("hammered")
+
+
+func _quench() -> void:
+	if phase != Phase.QUENCH or pending_grade == Blade.NONE:
+		return
 	first_cycle_complete = first_cycle_complete or blade != Blade.NONE
-	blade = Blade.BRIGHT if hit else Blade.ROUGH
-	condition = BRIGHT_CONDITION if hit else ORDINARY_CONDITION
+	blade = pending_grade
+	pending_grade = Blade.NONE
+	condition = BRIGHT_CONDITION if blade == Blade.BRIGHT else ORDINARY_CONDITION
 	phase = Phase.READY
-	notice = "命中高亮区，铸成淬亮铁剑。" if hit else "落锤在高亮区外，铸成粗制铁剑。"
+	notice = "淬火完成。命中高亮区，铸成淬亮铁剑。" if blade == Blade.BRIGHT else "淬火完成。落锤在高亮区外，铸成粗制铁剑。"
+	bench.show_stage(ForgeBench.Stage.COOLING)
 	_refresh()
 	_log("forged")
 
@@ -210,6 +307,7 @@ func _select_task(key: String) -> void:
 		return
 	if not _task_available(key):
 		return
+	bench.show_stage(ForgeBench.Stage.IDLE)
 	selected_task = key
 	phase = Phase.SELECTING
 	_refresh()
@@ -262,6 +360,7 @@ func _upgrade() -> void:
 	condition += UPGRADE_BONUS
 	first_cycle_complete = true
 	notice = "升阶完成，剑况 +%d。" % UPGRADE_BONUS
+	bench.show_stage(ForgeBench.Stage.IDLE)
 	_refresh()
 	_log("upgraded")
 
@@ -316,10 +415,10 @@ func _current_sword() -> String:
 
 
 func _log(event: String) -> void:
-	print("[WORKSHOP] %s ore=%d methods=%d sword=%d condition=%d task=%s reward_ore=%d reward_methods=%d cycle_complete=%s chain_progress=%d blueprint=%s" % [
+	print("[WORKSHOP] %s ore=%d methods=%d sword=%d condition=%d task=%s reward_ore=%d reward_methods=%d cycle_complete=%s chain_progress=%d blueprint=%s pending_grade=%d" % [
 		event, ore, methods, blade, condition, dispatch.get("title", ""),
 		dispatch.get("ore", 0), dispatch.get("methods", 0), first_cycle_complete,
-		chain_steps_claimed, has_temper_blueprint(),
+		chain_steps_claimed, has_temper_blueprint(), pending_grade,
 	])
 
 
@@ -340,10 +439,15 @@ func _refresh() -> void:
 	var choosing := phase == Phase.SELECTING
 	var has_sword := blade != Blade.NONE
 	var forging := phase == Phase.FORGING or phase == Phase.RETRY_FORGE
-	forge_panel.visible = forging
+	var quenching := phase == Phase.QUENCH
+	progress.visible = forging or quenching
+	timing.visible = progress.visible
+	forge_panel.visible = forging or quenching or (ready and (not has_sword or bench.stage == ForgeBench.Stage.COOLING))
+	strike_button.visible = forging
+	quench_button.visible = quenching
 	action_panel.visible = ready
 	task_panel.visible = (has_sword and (ready or choosing)) or phase == Phase.TRAVEL or phase == Phase.REWARD
-	forge_button.text = "再铸 · %d 份矿料" % FORGE_COST if has_sword else "入炉 · %d 份矿料" % FORGE_COST
+	forge_button.text = "再铸入炉 · %d 份矿料" % FORGE_COST if has_sword else "入炉 · %d 份矿料" % FORGE_COST
 	forge_button.disabled = not ready or ore < FORGE_COST
 	upgrade_button.visible = has_sword and blade != Blade.STEEL and methods >= UPGRADE_METHODS
 	upgrade_button.disabled = not _can_upgrade()
@@ -383,13 +487,21 @@ func _refresh() -> void:
 			title, dispatch.title, dispatch.sword, dispatch.event, _reward_text(dispatch)]
 
 	if forging:
-		strike_button.text = "重新计时" if phase == Phase.RETRY_FORGE else "落锤"
+		forge_step.text = "第 2 步 · 锻打"
+		strike_button.text = "重新计时" if phase == Phase.RETRY_FORGE else "落锤 · 锻打"
 		_update_track()
+	elif quenching:
+		forge_step.text = "第 3 步 · 淬火"
+		timing.text = "落锤位置已锁定"
+	elif forge_panel.visible:
+		forge_step.text = "出炉 · 冷却完成" if has_sword else "第 1 步 · 入炉"
 
 
 func _goal_text() -> String:
 	if phase == Phase.FORGING or phase == Phase.RETRY_FORGE:
 		return "在标记经过高亮区时，主动点一次「落锤」。"
+	if phase == Phase.QUENCH:
+		return "剑坯待出炉。点「淬火」领取本轮的剑。"
 	if blade == Blade.NONE:
 		return "先铸一把铁剑，再派阿禾出发。"
 	if phase == Phase.TRAVEL:
@@ -458,12 +570,19 @@ func _build_interface() -> void:
 	chain_status = _label(page, "", 15, GOLD)
 
 	forge_panel = _column(page, 8)
+	forge_step = _label(forge_panel, "", 15, GOLD)
+	bench = ForgeBench.new()
+	bench.custom_minimum_size.y = 56
+	bench.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bench.set_process(false)
+	forge_panel.add_child(bench)
 	progress = TimingTrack.new()
 	progress.custom_minimum_size.y = 31
 	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	forge_panel.add_child(progress)
 	timing = _label(forge_panel, "", 14, SECONDARY)
 	strike_button = _button(forge_panel, "落锤", _strike, true)
+	quench_button = _button(forge_panel, "淬火", _quench, true)
 
 	action_panel = _column(page, 8)
 	forge_button = _button(action_panel, "", _start_forge, true)

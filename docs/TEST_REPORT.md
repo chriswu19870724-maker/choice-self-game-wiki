@@ -1,5 +1,28 @@
 # GAME_FORGE 测试报告
 
+## [round-6] GF-015 · 新版铸造台三步独立验收（2026-12-01）
+
+**PASS，三步专项、新版回归与原版四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8768/gf015-final-v2/www/release/`，PCK SHA-256 `fae5a5e547052901116f3a3d582be5d396d04a0221700b7c30aa5eec6053d900`，HTML SHA-256 `37759403ca20735b7817414f9dbfab96518521836281bd3445b37cc55b3953b0`。无探针发行包独立收到实际输入并记录截图和控制台。使用同源只读探针定位画布和读状态。[制品校验](../build/game-forge/round-6/qa/artifacts.sha256)
+
+| 门禁 | 结论 | 发行包实测 |
+| --- | --- | --- |
+| 三步可见及各自扣料 | PASS | 1280 × 800 与 320 × 480 可实点入炉、锻打、淬火，阶段文字可读。入炉双击只扣 2 矿料一次，显示点亮炉膛、亮剑坯和原时机轨道。锻打双击只记录一锤，停点锁定并显示下一动作为「淬火」。[窄屏未入炉](../build/game-forge/round-6/qa/frames/narrow-idle.png) · [桌面炉火](../build/game-forge/round-6/qa/frames/desktop-heating.png) · [窄屏炉火](../build/game-forge/round-6/qa/frames/narrow-heating.png) |
+| 待淬火和超时 | PASS | 待淬火时只保留锁定的品质，账面和原装备不变，派遣、再铸和升阶入口隐藏，等待后不自行出炉。桌面再铸 6 秒超时仍保留粗制铁剑 8 及剩余 2 矿料，免费重计时没有再次扣料。两种视口至少一次用后续独立单击完成淬火。[再铸超时](../build/game-forge/round-6/qa/target-desktop-rerun/desktop-reforge-timeout.png) · [保留旧剑待淬火](../build/game-forge/round-6/qa/target-desktop-rerun/desktop-reforge-pending.png) |
+| 出炉、品质、反馈不锁输入 | PASS | 桌面首铸粗制铁剑 8、再铸淬亮铁剑 10；窄屏首铸淬亮 10、再铸粗制 8。每次淬火只入槽一次，首铸双击亦无重复结果。名称、剑况和不同色调可见。隔离实测的可信指针事件相距 309.2 ms，淬火后在白汽持续窗内实点采矿进入预告，当页刚可操作时探针仍有 416.5 ms 特效时长。桌面和窄屏均录到锻打火星和淬火白汽并与消失对照。[桌面火星](../build/game-forge/round-6/qa/frames/desktop-sparks.png) · [窄屏火星](../build/game-forge/round-6/qa/frames/narrow-sparks.png) · [桌面白汽](../build/game-forge/round-6/qa/frames/desktop-steam.png) · [窄屏白汽](../build/game-forge/round-6/qa/frames/narrow-steam.png) · [快速进入采矿](../build/game-forge/round-6/qa/frames/quick-desktop-input-during-cooling.png) · [帧与可信输入时序](../build/game-forge/round-6/qa/frames/results.json) |
+
+专项全程记录含派遣、领取、后续预告和刷新恢复。桌面和窄屏通过，浏览器及请求无错误。[桌面过程](../build/game-forge/round-6/qa/target-desktop-rerun/results.json) · [窄屏过程](../build/game-forge/round-6/qa/target/narrow.json)
+
+| 回归门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| GF-012 新版三路径 | PASS | 保留全部旧断言，实际增加淬火。采矿再铸、偏早试剑、命中试剑首循环分别为 34.900、21.491、24.127 秒。三条普通派遣实等约 15 秒，账面、升级、连按、旧剑保留、隔离及刷新均维持。[三路径日志](../build/game-forge/round-6/qa/gf012-independent-clicks/results.json) · [窄屏再铸](../build/game-forge/round-6/qa/gf012-independent-clicks/mining-reinvested.png) |
+| GF-013 西山三段 | PASS | 桌面与 320 × 480 以实际三步首铸和再铸解锁任务链，重跑六段约 10 秒等待、逐段披露、双击单次、在途和未领不推进、图纸仅末段领取、后续普通任务和离开清空。[任务链日志](../build/game-forge/round-6/qa/gf013/results.json) · [窄屏图纸](../build/game-forge/round-6/qa/gf013/narrow-collected.png) |
+| 原版 10 秒冒烟 | PASS | 5.032 秒可操作，6.666 秒收到真实落锤结果，观察 10.010 秒零错误。[首屏](../build/game-forge/round-6/qa/supplement/smoke-ready.png) · [冒烟日志](../build/game-forge/round-6/qa/supplement/results.json) |
+| 原版全链路 | PASS | F01–F04、S00 各 6 项均通过，5/5 路线、30/30 检查、20/20 次确认前风险披露。桌面与窄屏原版首屏与 round-5 逐字节一致。[失败结算](../build/game-forge/round-6/qa/full/F01-settlement.png) · [较安全结算](../build/game-forge/round-6/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-6/qa/full/results.json) |
+| 原版 60 秒持续交互 | PASS | 持续 73.362 秒，164 次真实点击、7 次重开，完成 4 条 F01 与 3 条 S00，共 11 次预期落锤。[持续交互](../build/game-forge/round-6/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序](../build/game-forge/round-6/qa/supplement/results.json) |
+| 原版边界 | PASS | 320 × 480 维持超时、连按、回退、重铸、刷新及已确认路线一致性。[超时](../build/game-forge/round-6/qa/supplement/boundary-timeout-narrow.png) · [路线保持](../build/game-forge/round-6/qa/supplement/boundary-route-preservation-narrow.png) · [边界日志](../build/game-forge/round-6/qa/supplement/results.json) |
+
+保留两次最初未通过的取证。桌面专项在「淬火 → 取两张截图 → 试剑」中确认试剑已进入预告，测试采集时间超过 460 ms，之后用无中间截屏的可信输入时序复测。GF-012 首次窄屏在「试剑 → 立即取消预览」两次使用同一坐标 (156, 386)，取消动作留在预告。分开点击复测实测间隔 882 ms，取消生效并通过全链路。本轮结论基于相同候选，两种用例均未改实现。[首次桌面取证](../build/game-forge/round-6/qa/target/desktop-failure.json) · [首次窄屏取证](../build/game-forge/round-6/qa/gf012/mining-failure.json) · [分开点击证据](../build/game-forge/round-6/qa/gf012-independent-clicks/mining.json)
+
 ## [round-5] GF-013 · 西山遗窑三段任务链独立验收（2026-12-01）
 
 **PASS，三段任务专项、新版三路径及原版四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8767/gf013-final-v1/www/release/`，PCK SHA-256 `d1af2f3a503029d48b4b9f95e1ce18dbaa79939495432e7a9cc4dfa4fb9a23e8`，HTML SHA-256 `f55ad7383153955ed614c6f7868e607dd83b7e73b5ae84bf4026d01390db672f`。同源只读探针用于定位实际画布按钮、核对快照。无探针发行包独立收到实际输入并留存截图与控制台结果。[制品校验](../build/game-forge/round-5/qa/artifacts.sha256)

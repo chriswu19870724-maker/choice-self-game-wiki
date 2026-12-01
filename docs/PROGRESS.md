@@ -1,6 +1,6 @@
 # GAME_FORGE 进度
 
-已完成 5 个开发迭代，连续 5 轮独立 Tester 全部通过。Round-0 为接管基线。
+已完成 6 个开发迭代，连续 6 轮独立 Tester 全部通过。Round-0 为接管基线。
 
 Round-3 已收到项目方试玩反馈：相较上一版，感受不到玩法和细节的丰富，仍是骨架。当前结论为内部原型，完整版本上线验收未通过。首铸、风险理解和重铸意愿仍待独立玩家观察；新版玩法闭环待范围确认。最新候选以独立验收通过的 Mac 本地试玩包交付。
 
@@ -158,3 +158,17 @@ Round-3 已收到项目方试玩反馈：相较上一版，感受不到玩法和
 ## [round-6] 主控 · GF-015 派单
 
 - 新版独立实现入炉、锻打、淬火。落锤锁定时机，淬火才交付剑，每步给炉台表现。继续回归山庄的实收和再投入、西山遗窑及原折锋谷。见 [GF-015](GF-009.md#gf-015--新版铸造台三步)。
+
+## [round-6] Dev-GP · GF-015 新版铸造台三步
+
+- [山庄脚本](../scripts/workshop.gd)为首铸、再铸共用三步。入炉扣料一次并开始原来的 6 秒轨道；锻打锁定 `pending_grade` 和停点，等待主动淬火时保留装备槽并隐藏派遣；淬火按已锁定品质提交一次，恢复原来的后续动作。命中区、8/10 剑况、普通任务和西山规则沿用已验收版本。
+- 三步区域用 Godot 原生绘制炉膛、亮剑坯、锻打火星和淬火白汽。火星 0.36 秒、白汽 0.46 秒，只影响绘制。粗制、淬亮保留不同剑样、色调与名称，冷却过程中动作可用。新版 OFL 字库补至 311 码点、97,848 字节，无运行时字体请求。原折锋谷脚本、场景、字库、HTML 模板逐字节一致。原生 T2-08 67/67、T2-09 24/24。
+- 最终发行候选用 Chrome 158.0.8127.37 在桌面实跑粗制首铸和淬亮再铸，在 320 × 480 实跑淬亮首铸和粗制再铸。每步连点均仅一次，锻打后停点不动、无出剑日志、旧剑保持、不可派遣。桌面再铸超时保留旧剑和已付矿料，免费重计时后淬火换剑。两种品质均在淬火后才入槽，随后实际派遣、领取或重新进入。控制台与请求零错误。[操作与状态日志](../build/game-forge/round-6/dev/final-v2/self-test.json) · [入炉加热](../build/game-forge/round-6/dev/final-v2/narrow-first-heating.png) · [窄屏锻打火星](../build/game-forge/round-6/dev/final-v2/narrow-first-spark.png) · [窄屏淬火白汽](../build/game-forge/round-6/dev/final-v2/narrow-first-steam.png) · [桌面粗制铁剑](../build/game-forge/round-6/dev/final-v2/desktop-first-output.png)
+- 发行目录 `/private/tmp/choice-self-pillars/gf015-final-v2/www/release/`，PCK `fae5a5e547052901116f3a3d582be5d396d04a0221700b7c30aa5eec6053d900`，HTML `37759403ca20735b7817414f9dbfab96518521836281bd3445b37cc55b3953b0`。同源只读探针 `www/touch/`，PCK `f5a9b2f59f30f3960af7c5c3373c65f725de3f73d628fa66efe8cfe865a38526`。探针保留既有字段，增 `pending_grade`、`forge_bench_stage`、`forge_effect_left`，等待淬火的 `phase` 为 6。发行包无 `window.__qa`。本机入口 `http://127.0.0.1:8768/gf015-final-v2/www/release/`，根目录可用 `zsh build/game-forge/round-6/dev/rebuild-candidate.sh <未占用目录名>` 重建。
+- 专项复测使用 `node build/game-forge/round-6/dev/self-test.cjs <www地址> <证据目录>`。新版既有回归脚本另存为同目录 `gf012-regression.cjs` 与 `gf013-regression.cjs`，参数相同，先创建独立证据目录。两脚本已在原有每次落锤后补上主动淬火，待独立复跑。原折锋谷从原菜单进入，沿用 round-5 四类门禁和五路线脚本。未提交，未部署。
+
+## [round-6] Tester · GF-015 独立验收通过
+
+- 桌面和 320 × 480 实跑三步首铸和再铸，入炉一次扣料、锻打锁仓、淬火才入槽、双击不穿透。超时保留旧剑和已付矿料，免费重计时。实际帧确认炉火、火星、白汽和两种品质。可信点击实测淬火后 309.2 ms 可进入采矿预告，首次取证失败仍保留。
+- GF-012 三条首循环 34.900、21.491、24.127 秒，GF-013 三段任务、图纸和清空通过。原版四类均通过，五路线 30/30、风险披露 20/20、10.010 秒零错误、持续交互 73.362 秒完成 7 局。
+- Tester 仅新增验收记录及本轮证据。制品哈希、截图、可信输入及状态快照见 [TEST_REPORT.md](TEST_REPORT.md)。
