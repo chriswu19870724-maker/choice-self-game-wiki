@@ -1,5 +1,28 @@
 # GAME_FORGE 测试报告
 
+## [round-7] GF-018 · 回火图纸配方独立验收（2026-12-01）
+
+**PASS，回火配方专项及新旧回归门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8769/gf018-final-v1/www/release/`，PCK SHA-256 `7e656dd491dd573ba4ef19aaaecba655ab51c1131d2f17e7db827df30102ff28`，HTML SHA-256 `00bc167d2d1a66571eb41f5025af1e707f0dfa94803358f5bc684e7359141846`。无探针发行包独立收到实际输入并记录截图和控制台。使用同源只读探针定位画布和读状态。[制品校验](../build/game-forge/round-7/qa/artifacts.sha256)
+
+| 门禁 | 结论 | 发行包实测 |
+| --- | --- | --- |
+| 图纸与配方门槛 | PASS | 初始和第三段归来未领取均无回火入口。第三段领完才显示图纸收藏及配方解锁，能读到 3 矿料 + 1 锻法、11／13 剑况及试剑额外回报。[桌面归来未领](../build/game-forge/round-7/qa/target/desktop-report-3.png) · [桌面解锁](../build/game-forge/round-7/qa/target/desktop-collected.png) |
+| 付料、缺料与保留 | PASS | 1280 × 800 与 320 × 480 实点双击，均只扣一次 3 矿料及 1 锻法，余额 4/1 → 1/0。桌面 6 秒超时仍锁定已付回火配方、原剑和余额，免费重计时不扣料。两种视口待淬火均保留粗制铁剑 8，未自动替换，未开放派遣。出炉后缺 2 矿料、1 锻法时按钮可见且禁用，实际双击均无扣减或入炉记录。[超时](../build/game-forge/round-7/qa/target/desktop-tempered-timeout.png) · [待淬火保留旧剑](../build/game-forge/round-7/qa/target/desktop-tempered-pending.png) · [窄屏缺料实点](../build/game-forge/round-7/qa/target/narrow-unaffordable-click.png) |
+| 两种出炉与回报 | PASS | 主动淬火才替换为桌面淬亮回火剑 13 或窄屏回火剑 11，两个名称、数值和紫色系画面均可读。两种回火剑都预告 15 秒、4 矿料、1 锻法，实际等待 15.618／16.133 秒，领取后 1 矿料、0 锻法 → 5 矿料、1 锻法。补足资源后回火配方重新可用，精钢升阶入口仍未开放。[窄屏回火 11](../build/game-forge/round-7/qa/target/narrow-tempered-outcome.png) · [桌面试剑预告](../build/game-forge/round-7/qa/target/desktop-tempered-trial-preview.png) · [淬亮回火 13 与领取](../build/game-forge/round-7/qa/target/desktop-tempered-claimed.png) |
+| 状态清空 | PASS | 桌面由完成态直接刷新，窄屏返回菜单重进。均恢复 2 矿料、0 锻法及空装备，链进度清空，配方重新锁定。两场浏览器和请求零错误。[桌面刷新复位](../build/game-forge/round-7/qa/target/desktop-relocked.png) · [窄屏菜单复位](../build/game-forge/round-7/qa/target/narrow-relocked.png) · [实点、日志、账面和时序](../build/game-forge/round-7/qa/target/results.json) |
+
+| 回归门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| GF-012 新版三路径 | PASS | 采矿再铸、偏早试剑、命中试剑首循环分别为 38.631、23.478、24.251 秒。回报、资源和升级仍按 8、12、14 原结论，连按、旧剑、再派遣、刷新与原版隔离均维持。[三路径日志](../build/game-forge/round-7/qa/gf012/results.json) |
+| GF-013 西山三段 | PASS | 回火专项贯穿桌面与窄屏共六段，实际等待 10.346–11.290 秒。逐段保留确认前披露、双击单次、在途和未领取不推进、短报与回报快照一致、图纸仅末段领取、后续派遣及清空。[任务链快照及日志](../build/game-forge/round-7/qa/target/results.json) · [末段仍待领取](../build/game-forge/round-7/qa/target/narrow-report-3.png) |
+| GF-015 三步铸造 | PASS | 桌面和窄屏复测普通首铸、再铸、旧剑保留、独立淬火及超时免费计时。两种视口录到真实火星和白汽。另一次把两个位置预定位，可信淬火点击后 53.1 ms 实点采矿进入预告，反馈不锁输入。[普通三步日志](../build/game-forge/round-7/qa/gf015/results.json) · [窄屏火星](../build/game-forge/round-7/qa/frames/narrow-sparks.png) · [窄屏白汽](../build/game-forge/round-7/qa/frames/narrow-steam.png) · [即时下一步](../build/game-forge/round-7/qa/quick-rerun/results.json) |
+| 原版 10 秒冒烟 | PASS | 6.733 秒可操作，8.951 秒收到真实落锤结果，观察 10.011 秒零错误。[首屏](../build/game-forge/round-7/qa/supplement/smoke-ready.png) · [日志](../build/game-forge/round-7/qa/supplement/results.json) |
+| 原版全链路 | PASS | F01–F04、S00 各 6 项均通过，5/5 路线、30/30 检查、20/20 次确认前风险披露。[失败结算](../build/game-forge/round-7/qa/full/F01-settlement.png) · [较安全结算](../build/game-forge/round-7/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-7/qa/full/results.json) |
+| 原版持续交互 | PASS | 65.189 秒、93 次真实点击、4 次重开，共 6 次预期落锤。[持续交互](../build/game-forge/round-7/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序](../build/game-forge/round-7/qa/supplement/results.json) |
+| 原版边界 | PASS | 320 × 480 维持超时、连按、回退、重铸、刷新及已确认路线一致性。[超时](../build/game-forge/round-7/qa/supplement/boundary-timeout-narrow.png) · [状态保持](../build/game-forge/round-7/qa/supplement/boundary-route-preservation-narrow.png) · [日志](../build/game-forge/round-7/qa/supplement/results.json) |
+
+首次 GF-015 即时输入取证保留 FAIL。最小序列为淬火后由脚本查询下一个按钮再点击，可信输入相隔 501.4 ms，实际进入采矿但超过 460 ms 取证窗。改为使用同一候选已从画面定位的按钮位置、监听出炉后发下一次独立输入，取证 53.1 ms 通过。游戏实现和候选未改。[首次取证](../build/game-forge/round-7/qa/frames/results.json) · [复测](../build/game-forge/round-7/qa/quick-rerun/results.json)
+
 ## [round-6] GF-017 · 最终 Mac 试玩包独立交付验收（2026-12-01）
 
 **PASS。** 使用 macOS `ditto -x -k` 在新临时目录解压 [铸剑山庄-round-6-Mac.zip](../build/game-forge/铸剑山庄-round-6-Mac.zip)。ZIP CRC 全部通过，SHA-256 `edecd408aecf1724a54ff394c15cb61d3ceca2b61f0f70cfdced5aa1985a73c8`。解压后的「启动试玩.command」为 `0755`，原样复用现有启动器。README 只有双击启动和 Python 3 要求。13 个发行文件含四份许可，SHA-256 均与已验收 round-6 候选相同。包内无 QA 探针。[逐文件校验](../build/game-forge/round-6/package-qa/manifest.json)

@@ -20,6 +20,8 @@ const TEXT := Color("#f0eee3")
 const SECONDARY := Color("#b5c3cc")
 const GREEN := Color("#8bd5b1")
 const GOLD := Color("#f0c776")
+const VIOLET := Color("#c4a4eb")
+const BRIGHT_VIOLET := Color("#ddaefa")
 const TASKS := {
 	"mine": {
 		"title": "采矿",
@@ -62,7 +64,22 @@ const CHAIN_TASKS := [
 ]
 
 enum Phase { READY, FORGING, RETRY_FORGE, SELECTING, TRAVEL, REWARD, QUENCH }
-enum Blade { NONE, ROUGH, BRIGHT, STEEL }
+enum Blade { NONE, ROUGH, BRIGHT, STEEL, TEMPERED, BRIGHT_TEMPERED }
+enum Recipe { NONE, IRON, TEMPERED }
+
+const RECIPES := {
+	Recipe.IRON: {"ore": FORGE_COST, "methods": 0, "rough": Blade.ROUGH, "bright": Blade.BRIGHT},
+	Recipe.TEMPERED: {"ore": 3, "methods": 1, "rough": Blade.TEMPERED, "bright": Blade.BRIGHT_TEMPERED},
+}
+const BLADE_NAMES := ["", "粗制铁剑", "淬亮铁剑", "精钢剑", "回火剑", "淬亮回火剑"]
+const BLADE_TINTS := [SECONDARY, SECONDARY, GREEN, GOLD, VIOLET, BRIGHT_VIOLET]
+const BLADE_CONDITIONS := {
+	Blade.ROUGH: ORDINARY_CONDITION,
+	Blade.BRIGHT: BRIGHT_CONDITION,
+	Blade.TEMPERED: 11,
+	Blade.BRIGHT_TEMPERED: 13,
+}
+const TEMPER_TRIAL_BONUS := 1
 
 # The scene owns this session. The confirmed dispatch is a snapshot of the
 # chosen rule and the carried blade, separate from temporary selection.
@@ -71,6 +88,7 @@ var ore := 2
 var methods := 0
 var blade: Blade = Blade.NONE
 var pending_grade: Blade = Blade.NONE
+var paid_recipe: Recipe = Recipe.NONE
 var condition := 0
 var remaining := 0.0
 var selected_task := ""
@@ -96,6 +114,8 @@ var task_status: Label
 var chain_status: Label
 var feedback: Label
 var forge_button: Button
+var temper_button: Button
+var temper_details: Label
 var upgrade_button: Button
 var mine_button: Button
 var test_button: Button
@@ -206,8 +226,8 @@ class SwordBadge extends Control:
 			return
 		var tip := Vector2(26, 4)
 		var shoulder := Vector2(16, 15)
-		var width := 5.0 if grade == Blade.STEEL else 3.0
-		var tint: Color = [SECONDARY, SECONDARY, GREEN, GOLD][grade]
+		var width := 5.0 if grade >= Blade.STEEL else 3.0
+		var tint: Color = BLADE_TINTS[grade]
 		draw_colored_polygon(PackedVector2Array([
 			tip, shoulder + Vector2(width, width), shoulder - Vector2(width, width),
 		]), tint)
@@ -250,12 +270,22 @@ func _process(delta: float) -> void:
 		_update_travel()
 
 
-func _start_forge() -> void:
-	if phase != Phase.READY or ore < FORGE_COST:
+func _start_forge(recipe: Recipe) -> void:
+	if not _can_start_forge(recipe):
 		return
-	ore -= FORGE_COST
+	var rule: Dictionary = RECIPES[recipe]
+	ore -= int(rule.ore)
+	methods -= int(rule.methods)
+	paid_recipe = recipe
 	_begin_timing()
 	_log("forge_paid")
+
+
+func _can_start_forge(recipe: Recipe) -> bool:
+	if phase != Phase.READY or (recipe == Recipe.TEMPERED and not has_temper_blueprint()):
+		return false
+	var rule: Dictionary = RECIPES[recipe]
+	return ore >= int(rule.ore) and methods >= int(rule.methods)
 
 
 func _retry_forge() -> void:
@@ -281,7 +311,8 @@ func _strike() -> void:
 		return
 	var elapsed := FORGE_SECONDS - remaining
 	var hit := elapsed >= FORGE_SECONDS * HIT_START and elapsed <= FORGE_SECONDS * HIT_END
-	pending_grade = Blade.BRIGHT if hit else Blade.ROUGH
+	var rule: Dictionary = RECIPES[paid_recipe]
+	pending_grade = rule.bright if hit else rule.rough
 	phase = Phase.QUENCH
 	bench.show_stage(ForgeBench.Stage.STRUCK)
 	_refresh()
@@ -294,9 +325,12 @@ func _quench() -> void:
 	first_cycle_complete = first_cycle_complete or blade != Blade.NONE
 	blade = pending_grade
 	pending_grade = Blade.NONE
-	condition = BRIGHT_CONDITION if blade == Blade.BRIGHT else ORDINARY_CONDITION
+	var hit: bool = RECIPES[paid_recipe].bright == blade
+	paid_recipe = Recipe.NONE
+	condition = BLADE_CONDITIONS[blade]
 	phase = Phase.READY
-	notice = "淬火完成。命中高亮区，铸成淬亮铁剑。" if blade == Blade.BRIGHT else "淬火完成。落锤在高亮区外，铸成粗制铁剑。"
+	var timing_result := "命中高亮区" if hit else "落锤在高亮区外"
+	notice = "淬火完成。%s，铸成%s。" % [timing_result, BLADE_NAMES[blade]]
 	bench.show_stage(ForgeBench.Stage.COOLING)
 	_refresh()
 	_log("forged")
@@ -345,6 +379,8 @@ func _claim() -> void:
 	ore += int(dispatch.ore)
 	methods += int(dispatch.methods)
 	notice = "已领取：%s。%s" % [_reward_text(dispatch), dispatch.event]
+	if dispatch.item == TEMPER_BLUEPRINT:
+		notice += "回火配方已解锁。"
 	_log("claimed")
 	dispatch = {}
 	phase = Phase.READY
@@ -366,7 +402,11 @@ func _upgrade() -> void:
 
 
 func _can_upgrade() -> bool:
-	return phase == Phase.READY and blade != Blade.NONE and blade != Blade.STEEL and ore >= UPGRADE_COST and methods >= UPGRADE_METHODS
+	return phase == Phase.READY and _can_upgrade_blade() and ore >= UPGRADE_COST and methods >= UPGRADE_METHODS
+
+
+func _can_upgrade_blade() -> bool:
+	return blade == Blade.ROUGH or blade == Blade.BRIGHT
 
 
 func has_temper_blueprint() -> bool:
@@ -383,11 +423,13 @@ func _task_reward(key: String) -> Dictionary:
 	var chain_task := key == CHAIN_TASK
 	var rule: Dictionary = CHAIN_TASKS[chain_steps_claimed] if chain_task else TASKS[key]
 	var bonus := int(rule.get("sword_bonus", 0)) if condition >= BRIGHT_CONDITION else 0
+	var temper_bonus := TEMPER_TRIAL_BONUS if key == "test" and blade >= Blade.TEMPERED else 0
 	return {
 		"title": rule.title,
-		"ore": int(rule.ore) + bonus,
+		"ore": int(rule.ore) + bonus + temper_bonus,
 		"methods": rule.methods,
 		"bonus": bonus,
+		"temper_bonus": temper_bonus,
 		"event": rule.event,
 		"context": rule.get("context", ""),
 		"item": rule.get("item", ""),
@@ -410,8 +452,7 @@ func _reward_text(reward: Dictionary) -> String:
 func _current_sword() -> String:
 	if blade == Blade.NONE:
 		return "尚无剑"
-	var names := ["", "粗制铁剑", "淬亮铁剑", "精钢剑"]
-	return "%s · 剑况 %d" % [names[blade], condition]
+	return "%s · 剑况 %d" % [BLADE_NAMES[blade], condition]
 
 
 func _log(event: String) -> void:
@@ -425,7 +466,7 @@ func _log(event: String) -> void:
 func _refresh() -> void:
 	ledger.text = "矿料 %d 份    锻法 %d 份" % [ore, methods]
 	sword_status.text = _current_sword()
-	var sword_tint: Color = [SECONDARY, SECONDARY, GREEN, GOLD][blade]
+	var sword_tint: Color = BLADE_TINTS[blade]
 	sword_status.add_theme_color_override("font_color", sword_tint)
 	sword_card.add_theme_stylebox_override("panel", _style(PANEL, sword_tint, 13, 12))
 	sword_badge.visible = blade != Blade.NONE
@@ -448,8 +489,13 @@ func _refresh() -> void:
 	action_panel.visible = ready
 	task_panel.visible = (has_sword and (ready or choosing)) or phase == Phase.TRAVEL or phase == Phase.REWARD
 	forge_button.text = "再铸入炉 · %d 份矿料" % FORGE_COST if has_sword else "入炉 · %d 份矿料" % FORGE_COST
-	forge_button.disabled = not ready or ore < FORGE_COST
-	upgrade_button.visible = has_sword and blade != Blade.STEEL and methods >= UPGRADE_METHODS
+	forge_button.disabled = not _can_start_forge(Recipe.IRON)
+	temper_button.visible = ready and has_temper_blueprint()
+	temper_button.disabled = not _can_start_forge(Recipe.TEMPERED)
+	temper_details.visible = temper_button.visible
+	if temper_details.visible:
+		_update_temper_details()
+	upgrade_button.visible = _can_upgrade_blade() and methods >= UPGRADE_METHODS
 	upgrade_button.disabled = not _can_upgrade()
 
 	mine_button.visible = has_sword and (ready or choosing)
@@ -479,6 +525,8 @@ func _refresh() -> void:
 			_current_sword(), _reward_text(preview), int(preview.duration)]
 		if not detail.is_empty():
 			task_status.text += "\n" + detail
+		if preview.temper_bonus > 0:
+			task_status.text += "\n回火剑额外带回 %d 矿料。" % preview.temper_bonus
 	elif phase == Phase.TRAVEL:
 		_update_travel()
 	elif phase == Phase.REWARD:
@@ -513,6 +561,19 @@ func _goal_text() -> String:
 	if first_cycle_complete:
 		return "首轮完成。可继续派遣，有矿料时也可再铸。"
 	return "让阿禾采矿或试剑。拿到回报后再铸或升阶。"
+
+
+func _update_temper_details() -> void:
+	var rule: Dictionary = RECIPES[Recipe.TEMPERED]
+	var rough_condition: int = BLADE_CONDITIONS[rule.rough]
+	var bright_condition: int = BLADE_CONDITIONS[rule.bright]
+	temper_details.text = "剑况 %d / %d · 试剑额外获得 %d 矿料" % [
+		rough_condition, bright_condition, TEMPER_TRIAL_BONUS,
+	]
+	var missing_ore := maxi(0, int(rule.ore) - ore)
+	var missing_methods := maxi(0, int(rule.methods) - methods)
+	if missing_ore > 0 or missing_methods > 0:
+		temper_details.text += "\n还缺 %d 矿料、%d 锻法。" % [missing_ore, missing_methods]
 
 
 func _update_track() -> void:
@@ -585,7 +646,12 @@ func _build_interface() -> void:
 	quench_button = _button(forge_panel, "淬火", _quench, true)
 
 	action_panel = _column(page, 8)
-	forge_button = _button(action_panel, "", _start_forge, true)
+	forge_button = _button(action_panel, "", _start_forge.bind(Recipe.IRON), true)
+	var temper_rule: Dictionary = RECIPES[Recipe.TEMPERED]
+	temper_button = _button(action_panel, "回火剑 · %d 矿料 + %d 锻法" % [
+		temper_rule.ore, temper_rule.methods,
+	], _start_forge.bind(Recipe.TEMPERED), true)
+	temper_details = _label(action_panel, "", 15, VIOLET)
 	upgrade_button = _button(action_panel, "升阶 · %d 矿料 + %d 锻法" % [UPGRADE_COST, UPGRADE_METHODS], _upgrade, true)
 
 	task_panel = _column(page, 8)
