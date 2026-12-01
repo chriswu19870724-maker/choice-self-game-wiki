@@ -1,5 +1,22 @@
 # GAME_FORGE 测试报告
 
+## [round-0] GF-001 · 折锋谷四类基线实测（2026-11-30）
+
+**PASS，四类门禁全部通过。** 本次用于验收现有候选包，开发迭代与连续通过轮次仍为 0。
+
+- 运行目标为 `http://127.0.0.1:8764/narrative/www/release/`，由 Python HTTP 服务读取现有 Godot Web 候选包，仅监听本机。Chrome `158.0.8127.37`，Playwright `1.65.1`。桌面视口 1280 × 800，窄视口 320 × 480。使用实际画布点击、滚动和刷新。
+- 发布 PCK SHA-256 `5d2b17e58dee2da6f6b7f6b7dfd202a34ec05d4227cc8afabfb69f657f064065` 与 [Wiki 给定候选](three-pillars-slices.md#02--任务叙事四站看到选择与后果)一致。核对当前工作副本与候选源工作副本中的项目配置、导出配置、场景、脚本、资产及 HTML，相关文件逐项一致。[制品校验清单](../build/game-forge/round-0/artifacts.sha256)
+- 每类在无探针发行包和同源只读探针包分别打开浏览器上下文。探针用于定位 Godot 画布控件和观察权威路线快照，发行包同样收到真实输入并保存自身截图、日志。五路线稳定页面共 32 次截图逐像素相同。
+
+| 类别 | 结论 | 观察结果和本轮证据 |
+| --- | --- | --- |
+| 冒烟 | PASS | 首屏可操作 2.934 秒，实际落锤结果 4.069 秒，观察满 10.009 秒。控制台 error、页面异常、失败请求均为 0。[首屏](../build/game-forge/round-0/supplement/smoke-ready.png) · [10 秒截图](../build/game-forge/round-0/supplement/smoke-after-ten-seconds.png) · [运行日志](../build/game-forge/round-0/supplement/run.log) |
+| 全链路 | PASS | F01–F04、S00 均跑完，5/5 路线、30/30 检查、20/20 次确认前风险披露。四条失败分支指向各自高风险站点，只结算剑折断与阿禾轻伤返庄，均重铸结束后刷新回初始；S00 只提示避开指定损失。[失败结算](../build/game-forge/round-0/full/F01-settlement.png) · [较安全结算](../build/game-forge/round-0/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-0/full/results.json) |
+| 压力 | PASS | 持续 64.565 秒，220 次点击、10 次重开、最大输入间隔 1.794 秒。完成 5 条 F01 与 5 条 S00，共 15 个预期落锤结果；重复输入未产出额外判定，结算保持一致。[首轮结束](../build/game-forge/round-0/supplement/pressure-first-run-ended.png) · [压力结束重开](../build/game-forge/round-0/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序及控制台](../build/game-forge/round-0/supplement/results.json) |
+| 边界 | PASS | 320 × 480 可滚动抵达关键按钮。6 秒超时判偏晚、可重试、没有派遣入口；对落锤连按 6 次只产生一个结果。确认按钮连按、选暂定路线后回退、重铸均保持已确认路线；刷新清空四站选择。[超时](../build/game-forge/round-0/supplement/boundary-timeout-narrow.png) · [路线保留](../build/game-forge/round-0/supplement/boundary-route-preservation-narrow.png) · [刷新](../build/game-forge/round-0/supplement/boundary-refresh-clears-narrow.png) · [输入时序及控制台](../build/game-forge/round-0/supplement/results.json) |
+
+日志、截图和本轮可复现脚本位于本地工作副本的 `build/game-forge/round-0/`。两份脚本从同一只读本机服务地址取候选包。测试未发现失败用例，范围为本地 Web 候选的自动化验证。
+
 ## [round-0] GF-001 · Tester 预检（2026-11-30）
 
 **BLOCKED。** 当前会话工具清单与 `codex mcp list --json` 均无 Playwright MCP。项目目录的 `npm run dev` 因缺少 `package.json` 返回 ENOENT。项目已有 Godot Web 导出配置，项目入口为 `project.godot` → `scenes/main.tscn`，候选导出路径为 `build/web/index.html`。启动入口的确认单列 GF-002，项目用例映射单列 GF-003。
