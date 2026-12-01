@@ -6,6 +6,9 @@ const UPGRADE_COST := 2
 const UPGRADE_METHODS := 1
 const FORGE_SECONDS := 6.0
 const TRAVEL_SECONDS := 15.0
+const CHAIN_TRAVEL_SECONDS := 10.0
+const CHAIN_TASK := "west_kiln"
+const TEMPER_BLUEPRINT := "回火图纸"
 const HIT_START := 0.4
 const HIT_END := 0.6
 const ORDINARY_CONDITION := 8
@@ -33,6 +36,30 @@ const TASKS := {
 		"event": "阿禾在试剑台演练，记下了一种锻法。",
 	},
 }
+const CHAIN_TASKS := [
+	{
+		"title": "西山找矿",
+		"ore": 2,
+		"methods": 0,
+		"context": "雨冲开山路。阿禾看到石面有三道新划痕，想循痕去看看。",
+		"event": "师父，我带回两份矿料。那些划痕越往里越密，尽头有一扇封着的窑门。",
+	},
+	{
+		"title": "探查遗窑",
+		"ore": 0,
+		"methods": 1,
+		"context": "窑门背后有旧炉。阿禾去找炉旁残留的工匠记号。",
+		"event": "炉砖掉了两块，底下压着一片陶板。上面有一种新锻法，还画着半张回火图。",
+	},
+	{
+		"title": "带回图纸",
+		"ore": 0,
+		"methods": 0,
+		"item": TEMPER_BLUEPRINT,
+		"context": "陶板指向炉背的一块空心砖。请阿禾回去取出后半张图。",
+		"event": "两张纸拼起来了。原来师傅们把炉温画进了图里。我把它放回山庄，等您看。",
+	},
+]
 
 enum Phase { READY, FORGING, RETRY_FORGE, SELECTING, TRAVEL, REWARD }
 enum Blade { NONE, ROUGH, BRIGHT, STEEL }
@@ -48,6 +75,7 @@ var remaining := 0.0
 var selected_task := ""
 var dispatch: Dictionary = {}
 var first_cycle_complete := false
+var chain_steps_claimed := 0
 var notice := ""
 
 var page: VBoxContainer
@@ -62,11 +90,13 @@ var forge_panel: VBoxContainer
 var progress: TimingTrack
 var timing: Label
 var task_status: Label
+var chain_status: Label
 var feedback: Label
 var forge_button: Button
 var upgrade_button: Button
 var mine_button: Button
 var test_button: Button
+var chain_button: Button
 var confirm_button: Button
 var cancel_button: Button
 var strike_button: Button
@@ -178,7 +208,7 @@ func _strike() -> void:
 func _select_task(key: String) -> void:
 	if (phase != Phase.READY and phase != Phase.SELECTING) or blade == Blade.NONE:
 		return
-	if not TASKS.has(key):
+	if not _task_available(key):
 		return
 	selected_task = key
 	phase = Phase.SELECTING
@@ -194,13 +224,13 @@ func _cancel_task() -> void:
 
 
 func _confirm_task() -> void:
-	if phase != Phase.SELECTING or not TASKS.has(selected_task):
+	if phase != Phase.SELECTING or not _task_available(selected_task):
 		return
 	dispatch = _task_reward(selected_task)
 	dispatch["sword"] = _current_sword()
 	selected_task = ""
 	phase = Phase.TRAVEL
-	remaining = TRAVEL_SECONDS
+	remaining = float(dispatch.duration)
 	notice = ""
 	_refresh()
 	_log("departed")
@@ -209,6 +239,11 @@ func _confirm_task() -> void:
 func _claim() -> void:
 	if phase != Phase.REWARD:
 		return
+	var chain_step := int(dispatch.chain_step)
+	if chain_step >= 0:
+		if chain_step != chain_steps_claimed or has_temper_blueprint():
+			return
+		chain_steps_claimed += 1
 	ore += int(dispatch.ore)
 	methods += int(dispatch.methods)
 	notice = "已领取：%s。%s" % [_reward_text(dispatch), dispatch.event]
@@ -235,23 +270,42 @@ func _can_upgrade() -> bool:
 	return phase == Phase.READY and blade != Blade.NONE and blade != Blade.STEEL and ore >= UPGRADE_COST and methods >= UPGRADE_METHODS
 
 
+func has_temper_blueprint() -> bool:
+	return chain_steps_claimed == CHAIN_TASKS.size()
+
+
+func _task_available(key: String) -> bool:
+	if key == CHAIN_TASK:
+		return first_cycle_complete and not has_temper_blueprint()
+	return TASKS.has(key)
+
+
 func _task_reward(key: String) -> Dictionary:
-	var rule: Dictionary = TASKS[key]
-	var bonus := int(rule.sword_bonus) if condition >= BRIGHT_CONDITION else 0
+	var chain_task := key == CHAIN_TASK
+	var rule: Dictionary = CHAIN_TASKS[chain_steps_claimed] if chain_task else TASKS[key]
+	var bonus := int(rule.get("sword_bonus", 0)) if condition >= BRIGHT_CONDITION else 0
 	return {
 		"title": rule.title,
 		"ore": int(rule.ore) + bonus,
 		"methods": rule.methods,
 		"bonus": bonus,
 		"event": rule.event,
+		"context": rule.get("context", ""),
+		"item": rule.get("item", ""),
+		"duration": CHAIN_TRAVEL_SECONDS if chain_task else TRAVEL_SECONDS,
+		"chain_step": chain_steps_claimed if chain_task else -1,
 	}
 
 
 func _reward_text(reward: Dictionary) -> String:
-	var text := "+%d 矿料" % int(reward.ore)
+	var parts := PackedStringArray()
+	if reward.ore > 0:
+		parts.append("+%d 矿料" % int(reward.ore))
 	if reward.methods > 0:
-		text += "、+%d 锻法" % int(reward.methods)
-	return text
+		parts.append("+%d 锻法" % int(reward.methods))
+	if not reward.item.is_empty():
+		parts.append(reward.item)
+	return "、".join(parts)
 
 
 func _current_sword() -> String:
@@ -262,9 +316,10 @@ func _current_sword() -> String:
 
 
 func _log(event: String) -> void:
-	print("[WORKSHOP] %s ore=%d methods=%d sword=%d condition=%d task=%s reward_ore=%d reward_methods=%d cycle_complete=%s" % [
+	print("[WORKSHOP] %s ore=%d methods=%d sword=%d condition=%d task=%s reward_ore=%d reward_methods=%d cycle_complete=%s chain_progress=%d blueprint=%s" % [
 		event, ore, methods, blade, condition, dispatch.get("title", ""),
 		dispatch.get("ore", 0), dispatch.get("methods", 0), first_cycle_complete,
+		chain_steps_claimed, has_temper_blueprint(),
 	])
 
 
@@ -295,6 +350,14 @@ func _refresh() -> void:
 
 	mine_button.visible = has_sword and (ready or choosing)
 	test_button.visible = mine_button.visible
+	chain_button.visible = mine_button.visible and _task_available(CHAIN_TASK)
+	chain_status.visible = first_cycle_complete
+	if chain_status.visible:
+		chain_status.text = "西山遗窑 %d/%d" % [chain_steps_claimed, CHAIN_TASKS.size()]
+		if has_temper_blueprint():
+			chain_status.text += " · %s已收藏" % TEMPER_BLUEPRINT
+	if chain_button.visible:
+		chain_button.text = str(CHAIN_TASKS[chain_steps_claimed].title)
 	confirm_button.visible = choosing
 	cancel_button.visible = choosing
 	claim_button.visible = phase == Phase.REWARD
@@ -305,15 +368,19 @@ func _refresh() -> void:
 	if choosing:
 		var preview := _task_reward(selected_task)
 		var detail := "剑况达到 %d，本次试剑多得 %d 矿料。" % [BRIGHT_CONDITION, preview.bonus] if preview.bonus > 0 else ""
-		task_status.text = "出发预告 · %s\n携带：%s\n回报：%s\n用时：%d 秒" % [
-			preview.title, _current_sword(), _reward_text(preview), int(TRAVEL_SECONDS)]
+		task_status.text = "出发预告 · %s" % preview.title
+		if not preview.context.is_empty():
+			task_status.text += "\n" + preview.context
+		task_status.text += "\n携带：%s\n回报：%s\n用时：%d 秒" % [
+			_current_sword(), _reward_text(preview), int(preview.duration)]
 		if not detail.is_empty():
 			task_status.text += "\n" + detail
 	elif phase == Phase.TRAVEL:
 		_update_travel()
 	elif phase == Phase.REWARD:
-		task_status.text = "阿禾已归来 · %s\n携带：%s\n%s\n待领取：%s" % [
-			dispatch.title, dispatch.sword, dispatch.event, _reward_text(dispatch)]
+		var title := "阿禾短报" if dispatch.chain_step >= 0 else "阿禾已归来"
+		task_status.text = "%s · %s\n携带：%s\n%s\n待领取：%s" % [
+			title, dispatch.title, dispatch.sword, dispatch.event, _reward_text(dispatch)]
 
 	if forging:
 		strike_button.text = "重新计时" if phase == Phase.RETRY_FORGE else "落锤"
@@ -328,6 +395,8 @@ func _goal_text() -> String:
 	if phase == Phase.TRAVEL:
 		return "阿禾正在路上，回来后可领取回报。"
 	if phase == Phase.REWARD:
+		if dispatch.chain_step >= 0:
+			return "领取后可解锁西山遗窑下一段。" if dispatch.item.is_empty() else "领取后即可收藏回火图纸。"
 		return "领取回报后，用矿料再铸或升阶。"
 	if first_cycle_complete:
 		return "首轮完成。可继续派遣，有矿料时也可再铸。"
@@ -386,6 +455,7 @@ func _build_interface() -> void:
 	sword_status = _label(sword_row, "", 20, SECONDARY)
 	sword_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	feedback = _label(page, "", 16, GREEN)
+	chain_status = _label(page, "", 15, GOLD)
 
 	forge_panel = _column(page, 8)
 	progress = TimingTrack.new()
@@ -403,6 +473,7 @@ func _build_interface() -> void:
 	task_status = _label(task_panel, "", 16, TEXT)
 	mine_button = _button(task_panel, "", _select_task.bind("mine"))
 	test_button = _button(task_panel, "", _select_task.bind("test"))
+	chain_button = _button(task_panel, "", _select_task.bind(CHAIN_TASK))
 	confirm_button = _button(task_panel, "确认出发", _confirm_task, true)
 	cancel_button = _button(task_panel, "取消预览", _cancel_task)
 	claim_button = _button(task_panel, "领取回报", _claim, true)

@@ -1,5 +1,29 @@
 # GAME_FORGE 测试报告
 
+## [round-5] GF-013 · 西山遗窑三段任务链独立验收（2026-12-01）
+
+**PASS，三段任务专项、新版三路径及原版四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8767/gf013-final-v1/www/release/`，PCK SHA-256 `d1af2f3a503029d48b4b9f95e1ce18dbaa79939495432e7a9cc4dfa4fb9a23e8`，HTML SHA-256 `f55ad7383153955ed614c6f7868e607dd83b7e73b5ae84bf4026d01390db672f`。同源只读探针用于定位实际画布按钮、核对快照。无探针发行包独立收到实际输入并留存截图与控制台结果。[制品校验](../build/game-forge/round-5/qa/artifacts.sha256)
+
+| 阶段 | 结论 | 发行包实测 |
+| --- | --- | --- |
+| 解锁及顺序 | PASS | 初始、首铸、第一次普通领取后均无任务链入口。首次再投入才出现 0/3 和「西山找矿」。取消预览无已确认派遣、无奖励或进度变化。每次仅开放当前一段，双击确认只派一次。[未解锁](../build/game-forge/round-5/qa/target/narrow-before-unlock.png) · [刚解锁](../build/game-forge/round-5/qa/target/narrow-unlocked.png) |
+| 西山找矿 | PASS | 出发前可见划痕、携剑、10 秒、2 矿料。归来短报给出封着的窑门，领取一次使矿料 2 → 4、进度 0/3 → 1/3。桌面和窄屏实际等待 10.110 和 10.211 秒。[桌面预告](../build/game-forge/round-5/qa/target/desktop-preview-1.png) · [窄屏短报](../build/game-forge/round-5/qa/target/narrow-report-1.png) |
+| 探查遗窑 | PASS | 确认前披露工匠记号和 1 锻法，短报给出陶板与半张回火图。仅领取使锻法 0 → 1，进度 1/3 → 2/3。实际等待 10.154 和 10.075 秒。[桌面预告](../build/game-forge/round-5/qa/target/desktop-preview-2.png) · [窄屏短报](../build/game-forge/round-5/qa/target/narrow-report-2.png) |
+| 带回图纸 | PASS | 确认前披露空心砖和回火图纸，归来短报与订单匹配。未领保持 2/3 且无收藏标记，领取一次后才显示 3/3 与「回火图纸已收藏」，矿料、锻法原样。实际等待 10.161 和 10.065 秒。[桌面待领](../build/game-forge/round-5/qa/target/desktop-report-3.png) · [窄屏收藏](../build/game-forge/round-5/qa/target/narrow-collected.png) |
+| 后续及清空 | PASS | 完成后普通采矿和试剑可选。桌面实跑普通试剑原 15 秒回报，到账另加 2 矿料、1 锻法，保持 3/3 与图纸。由完成态直接刷新、或在窄屏返回菜单后重进，均恢复 2 矿料、0 锻法及空装备，无图纸。桌面和 320 × 480 的关键中文可读，窄屏确认可滚动触达。[后续普通试剑](../build/game-forge/round-5/qa/target/desktop-ordinary-claimed-after-chain.png) · [刷新清空](../build/game-forge/round-5/qa/target/desktop-reset.png) |
+
+六次在途均额外在约 9.1 秒检查，保持本段已确认快照，未出现领取入口。归来未领阶段仍保持进度与余额，三次双击领取各只有一条发行包入账日志，快照清空才显示下一段。桌面和窄屏均零浏览器或请求错误。[发行日志、时序及状态](../build/game-forge/round-5/qa/target/results.json)
+
+| 回归门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| GF-012 新版三路径 | PASS | 采矿再铸余 2 矿料得粗制 8，偏早试剑余 0 矿料/0 锻法得精钢 12，命中试剑余 1 矿料/0 锻法得精钢 14。首循环分别为 31.859、19.149、20.824 秒。实等普通派遣 15 秒，连按、再铸超时保留旧剑、补料后禁止重复升级、继续派遣、隔离及刷新均维持。[三路径日志](../build/game-forge/round-5/qa/baseline/results.json) · [窄屏再铸](../build/game-forge/round-5/qa/baseline/mining-reinvested.png) |
+| 原版 10 秒冒烟 | PASS | 从菜单到原版 4.869 秒可操作，6.326 秒收到真实落锤结果，观察 10.011 秒零错误。[首屏](../build/game-forge/round-5/qa/supplement/smoke-ready.png) · [日志](../build/game-forge/round-5/qa/supplement/results.json) |
+| 原版全链路 | PASS | F01–F04、S00 各 6 项均通过，5/5 路线、30/30 检查、20/20 次确认前风险披露。实际失败、重铸、完成及安全避损符合基线。[失败结算](../build/game-forge/round-5/qa/full/F01-settlement.png) · [较安全结算](../build/game-forge/round-5/qa/full/S00-settlement.png) · [逐项日志](../build/game-forge/round-5/qa/full/results.json) |
+| 原版 60 秒持续交互 | PASS | 68.697 秒、164 次真实点击、7 次重开，完成 4 条 F01 与 3 条 S00，共 11 个预期落锤结果。[持续交互](../build/game-forge/round-5/qa/supplement/pressure-fresh-after-sixty-seconds.png) · [输入时序](../build/game-forge/round-5/qa/supplement/results.json) |
+| 原版边界 | PASS | 320 × 480 通过超时、连按、回退、重铸、刷新及状态一致性。刷新回菜单后再进入原版为空路线。[超时](../build/game-forge/round-5/qa/supplement/boundary-timeout-narrow.png) · [状态保持](../build/game-forge/round-5/qa/supplement/boundary-route-preservation-narrow.png) · [边界日志](../build/game-forge/round-5/qa/supplement/results.json) |
+
+本次结论适用于上述本机 Chrome Web 候选。图纸已在会话内收藏，配方用途由后续验收覆盖。
+
 ## [round-4] GF-012 · 新版山庄最小闭环独立验收（2026-12-01）
 
 **PASS，新版专项与原版四类门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8766/gf012-final-v2/www/release/`，PCK SHA-256 `88e297b80232337f1b452b362b2437d1ad88aa5d913859942cec2481d99ae5fc`，HTML SHA-256 `5b7a9b794f6fd2cd5b3b1102e59f861169f967e473d7ebdcea4f562c9d1d0c64`。发行包无浏览器探针，实际收到输入并独立记录控制台和截图。同源只读探针用于定位画布和读状态。[制品校验](../build/game-forge/round-4/qa/artifacts.sha256)
