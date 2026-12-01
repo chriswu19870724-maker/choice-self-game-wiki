@@ -2,6 +2,8 @@
 
 开工前读全表和 [PROGRESS.md](PROGRESS.md) 最近三条。验收事实见 [TEST_REPORT.md](TEST_REPORT.md)。主控按 P0 → P1 → P2 顺序每轮派一项。候选卡须完成相应评审后才能派给开发角色。
 
+**当前发布判断：完整版本未达标。** 项目方走查认为 round-3 仍是骨架。下一步优先评审 GF-009，目标是让一次铸造、派遣、领取和再投入在同一轮可玩。见[试玩反馈与发布判断](PROGRESS.md#round-3-项目方试玩与发布判断)。
+
 | id | 优先级 | 状态 | 指派 | 验证方式 |
 | --- | --- | --- | --- | --- |
 | GF-001 · 验收工具 | P0 | done，接管基线 | Tester | 现有 Playwright 成功驱动 Chrome 打开 localhost。启动、控制台、运行版本和截图见 [TEST_REPORT](TEST_REPORT.md)。 |
