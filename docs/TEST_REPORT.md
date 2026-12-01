@@ -1,5 +1,19 @@
 # GAME_FORGE 测试报告
 
+## [round-7] GF-019 · 最终 Mac 试玩包独立交付验收（2026-12-01）
+
+**PASS。** 使用 macOS `ditto` 将 [铸剑山庄-round-7-Mac.zip](../build/game-forge/铸剑山庄-round-7-Mac.zip) 解压至新临时目录。ZIP CRC 通过，SHA-256 为 `f694bd4cf6b5a6b3644bf284d35a2510f5720e1dad4d0b1fcf7a76fd6edb38e0`。启动器权限为 `0755`，与仓库启动器字节一致。README 两行说明双击启动和 Python 3 要求。13 个发行文件含四份许可，SHA-256 均与 GF-018 已验收发行一致。包内无 QA 探针。[逐文件校验](../build/game-forge/round-7/package-qa/manifest.json)
+
+| 门禁 | 结论 | 观察结果和证据 |
+| --- | --- | --- |
+| 解压启动和冒烟 | PASS | 执行解压后的「启动试玩.command」并传入 `--no-open`，用 Playwright 1.65.1 驱动隔离 Chrome 158.0.8127.37。独立复核首屏 2.452 秒就绪，观察 10.012 秒零错误。HTML、JS、PCK、WASM 首载均为 HTTP 200，发行页面无 QA 探针。[首屏](../build/game-forge/round-7/package-qa/desktop-smoke-menu.png) · [冒烟日志](../build/game-forge/round-7/package-qa/smoke-recheck/results.json) |
+| 配方解锁与铸成 | PASS | 从可见菜单进入新版山庄，在解压后的发行版真实操作。完成普通采矿和再铸，逐段派遣并领取西山任务，第三段领取后图纸解锁。回火付 3 矿料和 1 锻法，待淬火保留旧剑，主动淬火后获得淬亮回火剑 13。单独的同制品只读探针用于定位及核对状态。[第三段归来](../build/game-forge/round-7/package-qa/desktop-report-3.png) · [解锁](../build/game-forge/round-7/package-qa/desktop-collected.png) · [待淬火](../build/game-forge/round-7/package-qa/desktop-tempered-pending.png) · [出炉](../build/game-forge/round-7/package-qa/desktop-tempered-outcome.png) |
+| 试剑与刷新 | PASS | 实际等待约 15.121 秒观察到归来，领取前保持 1 矿料、0 锻法。领取后按预告入账至 5 矿料、1 锻法。刷新再进新版，恢复 2 矿料、0 锻法及空装备，链进度清空，配方锁定。整条流程浏览器零错误。[预告](../build/game-forge/round-7/package-qa/desktop-tempered-trial-preview.png) · [领取](../build/game-forge/round-7/package-qa/desktop-tempered-claimed.png) · [刷新复位](../build/game-forge/round-7/package-qa/desktop-relocked.png) · [实跑核对](../build/game-forge/round-7/package-qa/gameplay-output-review.json) |
+
+首次长链在完成刷新后触发测试脚本断言，脚本要求刷新后的 JS 也返回 HTTP 200，实际为正常的缓存验证 HTTP 304。原始断言、浏览器日志及快照均保留。按首载 HTTP 200、刷新允许 HTTP 200／304 重新核对实跑证据，并独立复跑冒烟和刷新。包和游戏代码均未改。[原始断言](../build/game-forge/round-7/package-qa/desktop-failure.json) · [启动器日志](../build/game-forge/round-7/package-qa/launcher.log)
+
+Finder 双击与默认浏览器唤起未操作。原版四类门禁沿用下方来自同字节发行文件的独立验收，本项计为交付验收。
+
 ## [round-7] GF-018 · 回火图纸配方独立验收（2026-12-01）
 
 **PASS，回火配方专项及新旧回归门禁全部通过。** Chrome `158.0.8127.37`、Playwright `1.65.1`。发行候选 `http://127.0.0.1:8769/gf018-final-v1/www/release/`，PCK SHA-256 `7e656dd491dd573ba4ef19aaaecba655ab51c1131d2f17e7db827df30102ff28`，HTML SHA-256 `00bc167d2d1a66571eb41f5025af1e707f0dfa94803358f5bc684e7359141846`。无探针发行包独立收到实际输入并记录截图和控制台。使用同源只读探针定位画布和读状态。[制品校验](../build/game-forge/round-7/qa/artifacts.sha256)

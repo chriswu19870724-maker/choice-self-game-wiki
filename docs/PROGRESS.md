@@ -2,7 +2,7 @@
 
 已完成 7 个开发迭代，连续 7 轮独立 Tester 全部通过。Round-0 为接管基线。
 
-当前交付为 round-6 Mac 内部试玩候选。新版已串通铸造、派遣回报、领取和再投入，并加入西山遗窑三段任务和三步铸造。正式上线待当前版玩家反馈及产品验收。
+当前交付为 round-7 Mac 内部试玩候选。西山遗窑图纸现可解锁回火剑，回火剑影响试剑回报。最终包已独立实跑，正式上线待当前版玩家反馈及产品验收。
 
 ### Round-3 项目方试玩与发布判断
 
@@ -206,3 +206,15 @@
 - 桌面和 320 × 480 从西山实际获得图纸后才使用回火配方。足额双击仅扣一次，缺料实际双击无扣减。桌面超时保留配方、旧剑及已付，两种场景待淬火不换剑，最后得到 13／11。两种回火试剑实等约 15 秒并各领一次 4 矿料、1 锻法，补足资源仍无精钢升阶。刷新及菜单重进复位。
 - GF-012 三条首循环、GF-013 六段回归及 GF-015 普通三步通过。即时输入首次取证超窗保留，可信事件复测 53.1 ms 进入采矿。原四类通过，五路线 30/30、风险披露 20/20、10.011 秒零错误、持续交互 65.189 秒完成 4 局。
 - Tester 仅新增验收记录和证据。制品哈希、截图、可信输入及状态快照见 [TEST_REPORT.md](TEST_REPORT.md)。
+
+## [round-7] Dev-Sys · GF-019 新版山庄 Mac 试玩包交付准备
+
+- 将已通过验收的 Web 发行原样包装成 `build/game-forge/铸剑山庄-round-7-Mac.zip`。13 个发行文件含四份许可，逐文件与原发行字节一致。包内沿用权限 0755 的原启动器、仅两句中文启动说明。包内无 QA 探针。ZIP SHA-256 `f694bd4cf6b5a6b3644bf284d35a2510f5720e1dad4d0b1fcf7a76fd6edb38e0`，10,476,837 字节。PCK `7e656dd491dd573ba4ef19aaaecba655ab51c1131d2f17e7db827df30102ff28`、HTML `00bc167d2d1a66571eb41f5025af1e707f0dfa94803358f5bc684e7359141846`。[逐文件校验](../build/game-forge/round-7/package-dev/manifest.json)
+- 验证 ZIP CRC、文件集合和全部字节，用 macOS `ditto` 实际解压至新目录，复核启动器权限和文件哈希。执行解压后的包内启动器 `--no-open`，Playwright 打开 Chrome 158.0.8127.37，本机 HTML、JS、PCK 和 WASM 均为 HTTP 200。实点「新版山庄」进入初始 2 矿料，浏览器零错误。Finder 双击与默认浏览器唤起未单独测试。[主菜单](../build/game-forge/round-7/package-dev/extracted-start.png) · [新版山庄](../build/game-forge/round-7/package-dev/extracted-workshop.png) · [浏览器日志](../build/game-forge/round-7/package-dev/smoke.json)
+- 此项为交付准备，未改游戏源码，未重导出 Web，不增加开发轮次。候选交独立 Tester 从最终 ZIP 验收。
+
+## [round-7] Tester · GF-019 最终 Mac 试玩包独立验收通过
+
+- 独立解压最终 ZIP，确认 CRC、ZIP SHA-256、启动器 0755、README 启动说明、13 个发行文件及四份许可。全部发行文件与 GF-018 发行候选同字节，包内无探针。[逐文件校验](../build/game-forge/round-7/package-qa/manifest.json)
+- 用包内启动器 `--no-open` 启动后在隔离 Chrome 实跑。10.012 秒冒烟零错误；进入新版，完成西山三段并领取图纸，付料、落锤、淬火后得到淬亮回火剑 13。约 15.121 秒实际试剑归来，领取后为 5 矿料、1 锻法，刷新清空并锁回配方。[实跑状态和日志](../build/game-forge/round-7/package-qa/gameplay-output-review.json) · [完整报告](TEST_REPORT.md)
+- 首次长链末尾的 HTTP 304 测试脚本断言原样留档。独立复查初载和刷新通过。此项仅为交付验收。Finder 双击及默认浏览器唤起未操作。
